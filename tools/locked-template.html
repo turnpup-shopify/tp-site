@@ -118,8 +118,9 @@
         var form = document.getElementById("lock");
         var msg = document.getElementById("msg");
         var go = document.getElementById("go");
-        // tied to this page and this build, so a re-lock invalidates old saved keys
-        var KEY_ID = location.pathname.replace(/\/?$/, "/") + "|" + payload.salt;
+        // every page in a publish shares a salt, so one saved key unlocks them all;
+        // a new publish changes the salt and old saved keys stop matching
+        var KEY_ID = "all|" + payload.salt;
 
         function db() {
             return new Promise(function(resolve, reject) {

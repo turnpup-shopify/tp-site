@@ -114,10 +114,10 @@ function inlineAssets(html, dir, warn) {
   });
 }
 
-function lock(plaintext, title, password) {
-  const salt = crypto.randomBytes(16);
+// every page in a publish shares one salt (so one key), each with its own IV,
+// so unlocking one case study unlocks them all on that device
+function lock(plaintext, title, key, salt) {
   const iv = crypto.randomBytes(12);
-  const key = crypto.pbkdf2Sync(password, salt, ITERATIONS, 32, 'sha256');
   const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
   const data = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final(), cipher.getAuthTag()]);
   const payload = JSON.stringify({ v: 1, iterations: ITERATIONS,
@@ -185,6 +185,8 @@ function git(...args) {
     if (again !== password) die('Passwords did not match. Nothing was written.');
   }
   if (password.length < 20) console.warn('Warning: passwords under 20 characters can be guessed offline. Use 5-6 random words.');
+  const salt = crypto.randomBytes(16);
+  const key = crypto.pbkdf2Sync(password, salt, ITERATIONS, 32, 'sha256');
 
   for (const s of studies) {
     const warnings = [];
@@ -197,7 +199,7 @@ function git(...args) {
       title = (html.match(/<title>([^<]*)<\/title>/i) || [, s.slug])[1];
     }
     html = inlineAssets(html, s.dir, w => warnings.push(w));
-    const out = lock(html, title, password);
+    const out = lock(html, title, key, salt);
     fs.mkdirSync(path.join(OUT_ROOT, s.slug), { recursive: true });
     fs.writeFileSync(path.join(OUT_ROOT, s.slug, 'index.html'), out);
     console.log(`  locked  /case-studies/${s.slug}  (${Math.round(out.length / 1024)} KB)`);
