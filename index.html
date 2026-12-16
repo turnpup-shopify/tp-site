@@ -450,8 +450,14 @@
         #menu_container a {
             color: #fff;
         }
-        /* closed menu: a slowly morphing, drifting blob with a faint color sheen */
-        .filters:not(.hp_open) {
+        /* menu: a slowly morphing, drifting blob that grows to reveal the links.
+           the id selector outranks the old width/fade animations on .hp_open/.hp_closed/.expandedFilters */
+        #filterContainer {
+            box-sizing: border-box;
+            width: 72px;
+            height: 72px;
+            padding: 22px 0 0 24px;
+            overflow: hidden;
             background:
                 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"),
                 radial-gradient(circle at 25% 20%, rgba(140, 90, 255, 0.32), transparent 55%),
@@ -462,13 +468,29 @@
                 blobMorph 10s ease-in-out infinite alternate,
                 blobDrift 14s ease-in-out infinite alternate,
                 blobSheen 12s ease-in-out infinite alternate;
-            transition: scale 0.3s ease;
+            transition:
+                width 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                height 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                padding 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                scale 0.3s ease;
         }
-        .filters:not(.hp_open):hover {
+        #filterContainer:not(.hp_open):hover {
             scale: 1.08;
         }
-        .filters.hp_open {
-            border-radius: 22px;
+        #filterContainer.hp_open {
+            width: 250px;
+            height: 330px;
+            padding: 52px 0 0 52px;
+        }
+        /* links fade in once the blob has mostly grown, and out right away on close */
+        #filtersss {
+            transition: opacity 0.2s ease;
+        }
+        #filterContainer.hp_open #filtersss {
+            transition: opacity 0.35s ease 0.3s;
+        }
+        #filtersss.expandedFilters {
+            animation: none;
         }
         @keyframes blobMorph {
             0%   { border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; }
@@ -488,7 +510,7 @@
             100% { background-position: 0 0, 100% 60%, 0% 40%, 0 0; }
         }
         @media (prefers-reduced-motion: reduce) {
-            .filters:not(.hp_open) {
+            #filterContainer {
                 animation: none;
                 border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
             }
@@ -786,17 +808,13 @@
 
     function openMenu() {
       var x = document.getElementById("filtersss");
-      setTimeout(() => {
-        if (x.classList.contains("expandedFilters")) {
-            x.classList.add("closedFilters");
-            x.classList.remove("expandedFilters");  
-            // x.style.display = "none";  
-        } else {
-            // x.style.display = "block"; 
-            x.classList.add("expandedFilters");
-            x.classList.remove("closedFilters");     
-        }
-      }, 100);
+      if (x.classList.contains("expandedFilters")) {
+          x.classList.add("closedFilters");
+          x.classList.remove("expandedFilters");
+      } else {
+          x.classList.add("expandedFilters");
+          x.classList.remove("closedFilters");
+      }
       
     }
     
