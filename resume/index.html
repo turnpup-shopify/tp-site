@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- Global site tag (gtag.js) - Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-58905914-1"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'UA-58905914-1');
+    </script>
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-T4FHGCC');</script>
+    <!-- End Google Tag Manager -->
+    <title>Alex Turney — Resume</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Resume of Alex Turney: 10+ years leading digital product and e-commerce for First Day, ILIA Beauty, Wolf & Shepherd, Milk Bar, and Nike.">
+    <meta name="author" content="built by: alex turney">
+    <link rel="shortcut icon" href="/imgBin/favicon1.ico">
+    <style>
+        :root {
+            --bg: #161616;
+            --card: rgba(255, 255, 255, 0.04);
+            --line: rgba(255, 255, 255, 0.12);
+            --text: #eeede9;
+            --muted: rgba(238, 237, 233, 0.6);
+            --dim: rgba(238, 237, 233, 0.35);
+            --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: inherit; }
+
+        /* sticky bar */
+        .bar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 24px;
+            background: var(--grain), linear-gradient(135deg, rgba(8, 8, 10, 0.88), rgba(40, 40, 48, 0.7));
+            background-size: 160px 160px, 100% 100%;
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+                    backdrop-filter: blur(14px) saturate(140%);
+            border-bottom: 1px solid var(--line);
+        }
+        .bar .home {
+            font-size: 13px;
+            letter-spacing: 2px;
+            text-decoration: none;
+            color: var(--muted);
+        }
+        .bar .home:hover { color: var(--text); }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 18px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text);
+            font: inherit;
+            font-size: 14px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+        }
+        .btn:hover { background: var(--text); color: #000; }
+        .btn svg { width: 14px; height: 14px; }
+
+        main {
+            max-width: 880px;
+            margin: 0 auto;
+            padding: 56px 24px 96px;
+        }
+
+        /* header */
+        h1 {
+            margin: 0;
+            font-size: clamp(40px, 8vw, 72px);
+            line-height: 1;
+            font-weight: 700;
+            letter-spacing: -1px;
+            text-transform: uppercase;
+        }
+        .headline {
+            margin: 14px 0 0;
+            font-size: clamp(18px, 2.6vw, 24px);
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        .contact {
+            margin: 18px 0 0;
+            font-size: 14px;
+            color: var(--muted);
+        }
+        .contact a { text-decoration: none; border-bottom: 1px solid var(--dim); }
+        .contact a:hover { color: var(--text); border-color: var(--text); }
+        .summary {
+            margin: 32px 0 0;
+            font-size: 19px;
+            line-height: 1.5;
+            max-width: 720px;
+        }
+
+        /* headline numbers */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            margin: 40px 0 0;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            overflow: hidden;
+            background: var(--line);
+        }
+        .stat {
+            padding: 18px 16px;
+            background: var(--bg);
+        }
+        .stat b {
+            display: block;
+            font-size: 28px;
+            line-height: 1.1;
+        }
+        .stat span {
+            display: block;
+            margin-top: 4px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        /* section labels + filters */
+        .label {
+            margin: 56px 0 14px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .filters .hint {
+            font-size: 13px;
+            color: var(--dim);
+            margin-right: 4px;
+        }
+        .chip {
+            padding: 6px 14px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .chip:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.35); }
+        .chip.on { background: var(--text); border-color: var(--text); color: #000; }
+
+        /* roles */
+        .role {
+            position: relative;
+            margin-bottom: 12px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--card);
+            transition: border-color 0.15s;
+        }
+        .role:hover { border-color: rgba(255, 255, 255, 0.22); }
+        .role-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            width: 100%;
+            padding: 20px 22px;
+            border: 0;
+            background: none;
+            color: inherit;
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+        .role-co {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .role-title {
+            margin: 2px 0 0;
+            font-size: 15px;
+        }
+        .role-meta {
+            margin: 2px 0 0;
+            font-size: 13px;
+            color: var(--muted);
+        }
+        .role-wins {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 12px;
+        }
+        .win {
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            font-size: 12px;
+            white-space: nowrap;
+        }
+        .toggle {
+            flex: none;
+            width: 28px;
+            height: 28px;
+            margin-top: 2px;
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 16px;
+            color: var(--muted);
+            transition: transform 0.2s;
+        }
+        .role.open .toggle { transform: rotate(45deg); }
+        .role-body {
+            display: none;
+            padding: 0 22px 18px;
+        }
+        .role.open .role-body { display: block; }
+        .role-body ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+        .role-body li {
+            margin-bottom: 8px;
+            color: var(--text);
+            transition: color 0.15s, opacity 0.15s;
+        }
+        body.filtering .role-body li { opacity: 0.3; }
+        body.filtering .role-body li.match { opacity: 1; }
+        body.filtering .role:not(.has-match) { opacity: 0.45; }
+
+        .edu {
+            padding: 20px 22px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--card);
+        }
+
+        footer {
+            margin-top: 56px;
+            font-size: 13px;
+            color: var(--dim);
+        }
+
+        @media (max-width: 640px) {
+            .bar { padding: 10px 16px; }
+            main { padding: 40px 16px 72px; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .role-head { padding: 18px 16px; }
+            .role-body { padding: 0 16px 16px; }
+            .summary { font-size: 17px; }
+        }
+
+        /* PDF / print: one clean page of black on white, everything expanded */
+        @media print {
+            @page { size: letter; margin: 0.4in 0.55in; }
+            :root { --text: #111; --muted: #555; --dim: #888; --line: #ddd; }
+            body { background: #fff; color: #111; font-size: 10pt; line-height: 1.3; }
+            .bar, .filters, .toggle, .stats, .no-print { display: none !important; }
+            main { max-width: none; padding: 0; }
+            h1 { font-size: 24pt; letter-spacing: 0; }
+            .headline { font-size: 11pt; margin-top: 4px; }
+            .contact { margin-top: 6px; font-size: 9.5pt; }
+            .contact a { border: 0; }
+            .summary { margin-top: 10px; font-size: 10pt; max-width: none; }
+            .stats { margin-top: 12px; border-radius: 6px; }
+            .stat { padding: 6px 10px; }
+            .stat b { font-size: 13pt; }
+            .stat span { font-size: 8pt; margin-top: 0; }
+            .label { margin: 14px 0 6px; font-size: 9pt; color: #111; }
+            .role, .edu { border: 0; border-radius: 0; background: none; margin: 0 0 8px; padding: 0; break-inside: avoid; }
+            .role-head { padding: 0; cursor: default; }
+            .role-co { font-size: 10.5pt; display: inline; }
+            .role-title { font-size: 10pt; display: inline; }
+            .role-title::before { content: " — "; }
+            .role-meta { font-size: 9pt; margin: 0; }
+            .role-wins { display: none; }
+            .role-body { display: block !important; padding: 3px 0 0; }
+            .role-body li { margin-bottom: 1px; opacity: 1 !important; }
+            footer { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T4FHGCC"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+    <div class="bar">
+        <a class="home" href="/">&larr; ALEXTURNEY.COM</a>
+        <a class="btn" href="Alex_Turney_Resume.pdf" download>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10"/></svg>
+            Download PDF
+        </a>
+    </div>
+
+    <main>
+        <h1>Alex Turney</h1>
+        <p class="headline">I steer the ecom business for high-growth brands.</p>
+        <p class="contact"><a href="mailto:turnee5@gmail.com">turnee5@gmail.com</a> &nbsp;·&nbsp; <a href="https://alexturney.com">alexturney.com</a></p>
+
+        <p class="summary">Digital leader with 10+ years in digital product and e-commerce across top brands in fashion, food &amp; beverage, home, and beauty. Looking for companies that value high-empathy leaders with a data-driven mentality.</p>
+
+        <div class="stats">
+            <div class="stat"><b>8 → 9</b><span>figures of revenue at First Day</span></div>
+            <div class="stat"><b>3 qtrs</b><span>double-digit YoY growth at ILIA</span></div>
+            <div class="stat"><b>$3.5M+</b><span>annual revenue from Milk Bar CRO</span></div>
+            <div class="stat"><b>4.5M</b><span>weekly users on Nike Run Club</span></div>
+        </div>
+
+        <p class="label">Experience</p>
+        <div class="filters" role="group" aria-label="Highlight by skill">
+            <span class="hint">Highlight:</span>
+            <button class="chip" data-tag="growth">Growth &amp; CRO</button>
+            <button class="chip" data-tag="retention">Retention &amp; loyalty</button>
+            <button class="chip" data-tag="product">Product &amp; UX</button>
+            <button class="chip" data-tag="leadership">P&amp;L &amp; leadership</button>
+            <button class="chip" data-tag="launch">Launches</button>
+        </div>
+
+        <div id="roles"></div>
+
+        <p class="label">Education</p>
+        <div class="edu">
+            <p class="role-co">University of California, Berkeley</p>
+            <p class="role-title">BS, Industrial Engineering and Operations Research</p>
+            <p class="role-meta">GPA 3.66</p>
+        </div>
+
+        <footer class="no-print">Click a role to expand it, or pick a skill to highlight the matching work.</footer>
+    </main>
+
+    <script>
+    // resume content; tags drive the skill highlight filters
+    var ROLES = [
+        {
+            company: "First Day",
+            title: "Vice President of Digital Product / E-commerce",
+            meta: "Oct 2025 – Present",
+            wins: ["8 → 9 figures in revenue", "Subscription DTC"],
+            points: [
+                { text: "Manage e-commerce growth + CRO, digital product, engineering, and digital design for the subscription supplement business across existing product lines and throughout the expansion to new product lines.", tags: ["growth", "product", "leadership"] },
+                { text: "Owned the DTC channel through an intense period of growth as the company went from 8 to 9 figures in revenue.", tags: ["growth", "leadership"] }
+            ]
+        },
+        {
+            company: "ILIA Beauty",
+            title: "Senior Director of Digital Product / E-commerce",
+            meta: "Feb 2024 – Oct 2025 · Los Angeles",
+            wins: ["3 straight quarters of double-digit YoY growth", "Headless site", "P&L owner"],
+            points: [
+                { text: "P&L, forecasting, and budget ownership for the DTC channel as we scaled into new geographies, with increased responsibility over international expansion, acquisition, retention, and CX.", tags: ["leadership", "retention"] },
+                { text: "Managed digital capabilities for our headless website and drove the roadmap to beat digital expectations and deliver 3 straight quarters of double-digit YoY growth on top-line revenue and EBITDA.", tags: ["product", "growth"] },
+                { text: "Grew through welcome offer testing, onboarding and development of in-house testing, the loyalty program, ad spend optimization, and an evolved product launch strategy amid wholesale distribution to Ulta + Amazon.", tags: ["growth", "retention", "launch"] }
+            ]
+        },
+        {
+            company: "Wolf & Shepherd",
+            title: "Director of Digital Product / E-commerce",
+            meta: "July 2022 – January 2023 · Los Angeles",
+            wins: ["+58% retention revenue", "+40% repeat customers", "+20% ROAS"],
+            points: [
+                { text: "Grew the e-commerce team from scratch, responsible for digital marketing, retention, operations, merchandising, data, and user experience, to a +20% YoY ROAS improvement through creative and site optimization.", tags: ["leadership", "growth"] },
+                { text: "Drove +40% growth in repeat customers annually and a +58% annual increase in retention marketing revenue through personalization in lifecycle marketing, A/B testing, the rebrand, the site redesign, and improved GTM execution.", tags: ["retention", "growth", "launch"] }
+            ]
+        },
+        {
+            company: "Milk Bar",
+            title: "Director of Digital Product / E-commerce",
+            meta: "May 2021 – June 2022 · New York",
+            wins: ["First EBITDA-positive quarter", "$3.5M+ from CRO", "360M+ impressions"],
+            points: [
+                { text: "Led e-commerce to its first-ever EBITDA-positive quarter via marketing, shipping, and packaging optimizations.", tags: ["leadership", "growth"] },
+                { text: "Managed site merchandising, content creation, email/SMS, loyalty, development, user research, and design.", tags: ["leadership", "product", "retention"] },
+                { text: "Created Milk Bar's conversion rate optimization program, which generated $3.5M+ in annual revenue.", tags: ["growth"] },
+                { text: "Pitched and launched Milk Bar's omni-channel loyalty program, driving +172% engagement with offerings.", tags: ["retention", "launch"] },
+                { text: "Pitched and launched the first online, limited-release dessert program, garnering over 360 million impressions.", tags: ["launch"] }
+            ]
+        },
+        {
+            company: "Nike",
+            title: "Senior Growth Product Manager, Fitness Apps (NRC, NTC)",
+            meta: "May 2014 – May 2021 · Portland",
+            wins: ["4.5M WAU", "+49% UGC creators", "2X+ engagement"],
+            points: [
+                { text: "Managed the roadmap for 4.5M WAU and increased the percentage of weekly users creating UGC by +49%.", tags: ["product", "growth"] },
+                { text: "Drove habit formation by more than doubling weekly engagement with challenges and achievements (badges).", tags: ["product", "retention"] }
+            ]
+        },
+        {
+            company: "Nike",
+            title: "Product Manager, Commerce",
+            meta: "Portland",
+            wins: ["$40M+ revenue", "600K+ downloads", "$6M/yr labor savings"],
+            points: [
+                { text: "Managed Nike App omni-channel experiences, driving 600K+ app downloads and $40M+ in revenue.", tags: ["product", "growth"] },
+                { text: "Launched a suite of retail features that increased omni-channel activity on Nike digital 5X in 2 years.", tags: ["product", "launch"] },
+                { text: "Redesigned the UX and UI of Nike's point-of-sale system and rolled it out globally, reducing labor costs by $6M per year while releasing new features such as member attribution and triggered discounts.", tags: ["product", "launch"] }
+            ]
+        }
+    ];
+
+    (function() {
+        var wrap = document.getElementById("roles");
+
+        ROLES.forEach(function(role, i) {
+            var el = document.createElement("article");
+            el.className = "role open";
+            var tags = [];
+
+            var head = document.createElement("button");
+            head.className = "role-head";
+            head.setAttribute("aria-expanded", "true");
+            head.innerHTML =
+                '<div>' +
+                    '<p class="role-co"></p>' +
+                    '<p class="role-title"></p>' +
+                    '<p class="role-meta"></p>' +
+                    '<div class="role-wins"></div>' +
+                '</div>' +
+                '<span class="toggle" aria-hidden="true">+</span>';
+            head.querySelector(".role-co").textContent = role.company;
+            head.querySelector(".role-title").textContent = role.title;
+            head.querySelector(".role-meta").textContent = role.meta;
+            role.wins.forEach(function(w) {
+                var s = document.createElement("span");
+                s.className = "win";
+                s.textContent = w;
+                head.querySelector(".role-wins").appendChild(s);
+            });
+
+            var body = document.createElement("div");
+            body.className = "role-body";
+            var ul = document.createElement("ul");
+            role.points.forEach(function(p) {
+                var li = document.createElement("li");
+                li.textContent = p.text;
+                li.dataset.tags = p.tags.join(" ");
+                ul.appendChild(li);
+            });
+            body.appendChild(ul);
+
+            head.addEventListener("click", function() {
+                var open = el.classList.toggle("open");
+                head.setAttribute("aria-expanded", open ? "true" : "false");
+            });
+
+            el.appendChild(head);
+            el.appendChild(body);
+            wrap.appendChild(el);
+        });
+
+        // skill highlight: one chip at a time, click again to clear
+        var chips = document.querySelectorAll(".chip");
+        chips.forEach(function(chip) {
+            chip.addEventListener("click", function() {
+                var tag = chip.classList.contains("on") ? null : chip.dataset.tag;
+                chips.forEach(function(c) { c.classList.toggle("on", c === chip && !!tag); });
+                document.body.classList.toggle("filtering", !!tag);
+                document.querySelectorAll(".role").forEach(function(role) {
+                    var any = false;
+                    role.querySelectorAll("li").forEach(function(li) {
+                        var hit = !!tag && li.dataset.tags.split(" ").indexOf(tag) !== -1;
+                        li.classList.toggle("match", hit);
+                        if (hit) any = true;
+                    });
+                    role.classList.toggle("has-match", any);
+                    if (any) { role.classList.add("open"); }
+                });
+            });
+        });
+    })();
+    </script>
+</body>
+</html>
