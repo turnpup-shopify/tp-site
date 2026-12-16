@@ -105,7 +105,7 @@
         <label class="remember"><input type="checkbox" id="remember" checked> Remember on this device</label>
         <button type="submit" id="go">Unlock</button>
         <p class="msg" id="msg" role="alert"></p>
-        <a class="back" href="/">&larr; alexturney.com</a>
+        <a class="back" href="/case-studies/">&larr; All case studies</a>
     </form>
 
     <script id="payload" type="application/json">{{PAYLOAD}}</script>
@@ -181,11 +181,13 @@
 
         // replaces this page with the case study
         function render(html) {
-            // a Lock button that forgets this device's key
+            // a Back button to the index, and a Lock button that forgets this device's key
+            var pill = 'position:fixed;z-index:2147483647;padding:8px 16px;border:1px solid rgba(255,255,255,.25);border-radius:999px;' +
+                'background:rgba(10,10,12,.75);color:#eeede9;font:13px Helvetica Neue,Helvetica,Arial,sans-serif;text-decoration:none;' +
+                'cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)';
             var lockUi =
-                '<button id="cs-lock" style="position:fixed;right:16px;bottom:16px;z-index:2147483647;padding:8px 16px;' +
-                'border:1px solid rgba(255,255,255,.25);border-radius:999px;background:rgba(10,10,12,.75);color:#eeede9;' +
-                'font:13px Helvetica Neue,Helvetica,Arial,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)">Lock</button>' +
+                '<a href="/case-studies/" style="' + pill + ';left:16px;top:16px">&larr; Case studies</a>' +
+                '<button id="cs-lock" style="' + pill + ';right:16px;bottom:16px">Lock</button>' +
                 '<script>document.getElementById("cs-lock").onclick=function(){var r=indexedDB.open("case-study-keys",1);' +
                 'r.onsuccess=function(){var tx=r.result.transaction("keys","readwrite");tx.objectStore("keys").delete(' +
                 JSON.stringify(KEY_ID) + ');tx.oncomplete=function(){location.reload();};};r.onerror=function(){location.reload();};};<\/script>';

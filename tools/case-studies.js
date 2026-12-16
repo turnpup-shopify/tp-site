@@ -3,6 +3,7 @@
 //
 //   node tools/case-studies.js            build all, then commit + push
 //   node tools/case-studies.js --no-push  build all, don't touch git
+//   node tools/case-studies.js --index    only rebuild the /case-studies/ index (no password)
 //
 // Sources live OUTSIDE this public repo, one folder per case study:
 //   ~/Documents/case-studies-private/<page-name>/index.md   (+ any images)
@@ -32,6 +33,7 @@ const ITERATIONS = 600000; // PBKDF2-SHA256, slows down password guessing
 const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif',
   '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp4': 'video/mp4' };
 const PUSH = !process.argv.includes('--no-push');
+const INDEX_ONLY = process.argv.includes('--index');
 
 function die(msg) { console.error('\n' + msg); process.exit(1); }
 
@@ -115,11 +117,31 @@ function lock(plaintext, title, password) {
     .replace('{{PAYLOAD}}', () => payload);
 }
 
+// the index lists every locked page by its lock-screen title, which is already public
+function buildIndex() {
+  if (!fs.existsSync(OUT_ROOT)) return 0;
+  const items = fs.readdirSync(OUT_ROOT)
+    .filter(n => fs.existsSync(path.join(OUT_ROOT, n, 'index.html')))
+    .map(slug => {
+      const page = fs.readFileSync(path.join(OUT_ROOT, slug, 'index.html'), 'utf8');
+      return { slug, title: (page.match(/<h1>([^<]*)<\/h1>/) || [, slug])[1] };
+    })
+    .sort((a, b) => a.title.localeCompare(b.title));
+  const list = items.map(i =>
+    `    <a class="item" href="/case-studies/${i.slug}/"><span>${i.title}</span><span class="arrow">&rarr;</span></a>`).join('\n');
+  const html = fs.readFileSync(path.join(__dirname, 'case-studies-index.html'), 'utf8')
+    .replace('{{ITEMS}}', () => list || '    <p class="empty">Nothing here yet.</p>');
+  fs.writeFileSync(path.join(OUT_ROOT, 'index.html'), html);
+  return items.length;
+}
+
 function git(...args) {
   return execFileSync('git', args, { cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
 (async () => {
+  if (INDEX_ONLY) return console.log(`Index rebuilt with ${buildIndex()} case studies (not pushed).`);
+
   if (SRC_ROOT === REPO || SRC_ROOT.startsWith(REPO + path.sep)) {
     die('Refusing: the source folder is inside the site repo, which is public on GitHub.');
   }
@@ -158,10 +180,12 @@ function git(...args) {
     warnings.forEach(w => console.log(`          ! ${w}`));
   }
 
+  console.log(`  index   /case-studies/  (${buildIndex()} listed)`);
+
   // locked pages whose source folder is gone are left alone; say so
   if (fs.existsSync(OUT_ROOT)) {
     const slugs = new Set(studies.map(s => s.slug));
-    fs.readdirSync(OUT_ROOT).filter(n => !slugs.has(n) && fs.statSync(path.join(OUT_ROOT, n)).isDirectory())
+    fs.readdirSync(OUT_ROOT).filter(n => !slugs.has(n) && n !== 'index.html' && fs.statSync(path.join(OUT_ROOT, n)).isDirectory())
       .forEach(n => console.log(`  note: case-studies/${n} has no source folder anymore. Delete it with: rm -r case-studies/${n}`));
   }
 
