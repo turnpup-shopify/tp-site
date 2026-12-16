@@ -82,6 +82,36 @@ button{font:inherit;color:inherit;cursor:pointer}
 .nav:hover{background:var(--glass-2)}
 .nav.prev{left:16px}.nav.next{right:16px}
 @media (max-width:640px){.nav{display:none}.brand small{display:none}}
+
+/* upload sheet */
+.add{background:var(--accent);color:#fff;border-color:transparent;font-weight:600}
+.add:hover{background:#ff7aa1;border-color:transparent}
+.up{position:fixed;inset:0;z-index:30;background:rgba(5,5,6,.8);display:none;align-items:center;justify-content:center;padding:16px}
+.up.open{display:flex}
+.sheet{
+  width:100%;max-width:460px;background:#0d0d10;border:1px solid var(--line-2);border-radius:16px;padding:16px;
+  max-height:calc(100vh - 32px);overflow:auto;
+}
+.sheet-h{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.sheet-h h2{margin:0;font-size:15px;font-weight:600}
+.drop{
+  border:1px dashed var(--line-2);border-radius:12px;padding:26px 12px;text-align:center;color:var(--ink-2);cursor:pointer;
+  transition:background .15s,border-color .15s;
+}
+.drop:hover,.drop.over{background:var(--glass-2);border-color:rgba(255,255,255,.4)}
+.drop small{display:block;color:var(--ink-3);margin-top:4px;font-size:11px}
+.label{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:14px 0 6px}
+.wrap-chips{display:flex;gap:6px;flex-wrap:wrap}
+.queue{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.queue:empty{display:none}
+.q{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--glass)}
+.q img{width:100%;height:100%;object-fit:cover}
+.q span{position:absolute;inset:auto 0 0 0;font-size:10px;padding:3px 5px;background:rgba(0,0,0,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q.done span{color:#5fe0b0}.q.err span{color:var(--accent)}
+.q.busy img{opacity:.45}
+.go{width:100%;margin-top:14px;border:0;border-radius:10px;padding:10px;font-weight:600;background:var(--ink);color:#0b0c10}
+.go:disabled{opacity:.35;cursor:default}
+.note{font-size:11.5px;color:var(--ink-3);margin-top:8px;min-height:1em}
 </style>
 </head>
 <body>
@@ -92,6 +122,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="sp"></div>
     <div class="seg" id="looks"></div>
     <div class="seg" id="order"></div>
+    <button class="pill add" id="add" type="button">+ Add</button>
   </div>
   <div class="chips" id="chips"></div>
 </header>
@@ -116,6 +147,26 @@ button{font:inherit;color:inherit;cursor:pointer}
   </div>
 </div>
 
+<div class="up" id="up">
+  <div class="sheet">
+    <div class="sheet-h">
+      <h2>Add to the board</h2>
+      <div class="sp"></div>
+      <button class="pill" id="up-close" type="button" aria-label="Close">✕</button>
+    </div>
+    <label class="drop" id="drop">
+      Drop images, click to pick, or paste
+      <small>jpg · png · webp · gif · up to 10 MB each</small>
+      <input type="file" id="up-file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+    </label>
+    <div class="queue" id="queue"></div>
+    <div class="label">Tags</div>
+    <div class="wrap-chips" id="up-tags"></div>
+    <button class="go" id="up-go" type="button" disabled>Upload</button>
+    <div class="note" id="up-note"></div>
+  </div>
+</div>
+
 <script>
 // Everything shown here must carry BASE_TAG in Cloudinary. The filter chips are
 // extra tags on those same images. Cloudinary's list endpoint (Settings → Security →
@@ -123,6 +174,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 // ?cloud=demo&base=sample overrides these for testing against another account.
 const CONFIG = {
   cloudName: "YOUR_CLOUD_NAME",
+  uploadPreset: "YOUR_PRESET_NAME",   // unsigned preset; give it the base tag + a folder in Cloudinary
+  maxBytes: 10 * 1024 * 1024,
   baseTag: "mood",
   tags: ["color", "type", "space", "texture", "light", "people", "objects"],
   batch: 24
@@ -139,6 +192,7 @@ const ORDERS = { shuffle: "Shuffle", new: "Newest" };
 
 const params = new URLSearchParams(location.search);
 const CLOUD = params.get("cloud") || CONFIG.cloudName;
+const PRESET = params.get("preset") || CONFIG.uploadPreset;
 const BASE = params.get("base") || CONFIG.baseTag;
 
 const state = {
@@ -190,6 +244,7 @@ function syncUrl() {
   const p = new URLSearchParams();
   if (params.get("cloud")) p.set("cloud", CLOUD);
   if (params.get("base")) p.set("base", BASE);
+  if (params.get("preset")) p.set("preset", PRESET);
   if (state.active.size) p.set("tags", [...state.active].join(","));
   if (state.look !== "original") p.set("look", state.look);
   if (state.order !== "shuffle") p.set("order", state.order);
@@ -382,6 +437,136 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft") stepLightbox(-1);
   if (e.key === "ArrowRight") stepLightbox(1);
 });
+
+/* ---------- upload ---------- */
+
+const up = { files: [], tags: new Set(), busy: false };
+
+function openUpload() {
+  up.tags = new Set(state.active);   // default to whatever filter you're looking at
+  renderUpTags();
+  $("up").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function closeUpload() {
+  if (up.busy) return;
+  $("up").classList.remove("open");
+  document.body.style.overflow = "";
+  up.files.forEach((f) => URL.revokeObjectURL(f.preview));
+  up.files = [];
+  $("queue").textContent = "";
+  $("up-note").textContent = "";
+  syncGo();
+}
+
+function renderUpTags() {
+  const host = $("up-tags");
+  host.textContent = "";
+  for (const tag of CONFIG.tags) {
+    const b = el("button", { type: "button", class: "pill" + (up.tags.has(tag) ? " on" : "") }, tag);
+    b.onclick = () => { up.tags.has(tag) ? up.tags.delete(tag) : up.tags.add(tag); renderUpTags(); };
+    host.appendChild(b);
+  }
+}
+
+function syncGo() {
+  const pending = up.files.filter((f) => f.status === "ready").length;
+  $("up-go").disabled = up.busy || !pending;
+  $("up-go").textContent = up.busy ? "Uploading…" : pending > 1 ? `Upload ${pending}` : "Upload";
+}
+
+function addFiles(list) {
+  for (const file of list) {
+    if (!file.type.startsWith("image/")) continue;
+    const f = { file, preview: URL.createObjectURL(file), status: "ready" };
+    const node = el("div", { class: "q" });
+    node.appendChild(el("img", { src: f.preview, alt: "" }));
+    f.label = el("span", {}, file.name);
+    node.appendChild(f.label);
+    f.node = node;
+    if (file.size > CONFIG.maxBytes) { f.status = "err"; node.className = "q err"; f.label.textContent = "Too big"; }
+    $("queue").appendChild(node);
+    up.files.push(f);
+  }
+  syncGo();
+}
+
+async function uploadOne(f) {
+  const body = new FormData();
+  body.append("file", f.file);
+  body.append("upload_preset", PRESET);
+  // The preset should add the base tag too; sending it here keeps things working if it doesn't
+  body.append("tags", [BASE, ...up.tags].join(","));
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/image/upload`, { method: "POST", body });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error?.message || "Upload failed");
+  return data;
+}
+
+// The tag lists are cached ~60s, so put new uploads on the board straight away
+function addToBoard(data) {
+  const r = {
+    public_id: data.public_id, version: data.version, format: data.format,
+    width: data.width, height: data.height, type: "upload", created_at: data.created_at
+  };
+  const tags = data.tags?.length ? data.tags : [BASE, ...up.tags];
+  if (!state.lists[BASE]) state.lists[BASE] = new Map();
+  for (const t of tags) {
+    if (t !== BASE && !CONFIG.tags.includes(t)) continue;
+    if (!state.lists[t]) state.lists[t] = new Map();
+    state.lists[t].set(r.public_id, r);
+  }
+  if ([...state.active].every((t) => tags.includes(t))) state.items.unshift(r);
+}
+
+async function runUpload() {
+  if (PRESET === "YOUR_PRESET_NAME" || CLOUD === "YOUR_CLOUD_NAME") {
+    $("up-note").textContent = "Set cloudName and uploadPreset in mood/index.html first.";
+    return;
+  }
+  up.busy = true;
+  syncGo();
+  let ok = 0;
+  for (const f of up.files.filter((x) => x.status === "ready")) {
+    f.status = "busy"; f.node.className = "q busy"; f.label.textContent = "Uploading…";
+    try {
+      addToBoard(await uploadOne(f));
+      f.status = "done"; f.node.className = "q done"; f.label.textContent = "Added";
+      ok++;
+    } catch (err) {
+      f.status = "err"; f.node.className = "q err"; f.label.textContent = err.message;
+    }
+  }
+  up.busy = false;
+  syncGo();
+  const failed = up.files.filter((f) => f.status === "err").length;
+  $("up-note").textContent = failed ? `${ok} added, ${failed} failed.` : `${ok} added.`;
+  if (ok) {
+    msg.textContent = "";
+    rebuild(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!failed) setTimeout(closeUpload, 700);
+  }
+}
+
+$("add").onclick = openUpload;
+$("up-close").onclick = closeUpload;
+$("up").addEventListener("click", (e) => { if (e.target.id === "up") closeUpload(); });
+$("up-go").onclick = runUpload;
+$("up-file").onchange = (e) => { addFiles(e.target.files); e.target.value = ""; };
+const drop = $("drop");
+drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); addFiles(e.dataTransfer.files); });
+// Paste an image anywhere on the page to add it
+document.addEventListener("paste", (e) => {
+  const files = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith("image/"));
+  if (!files.length) return;
+  if (!$("up").classList.contains("open")) openUpload();
+  addFiles(files);
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("up").classList.contains("open")) closeUpload(); });
 
 /* ---------- boot ---------- */
 
