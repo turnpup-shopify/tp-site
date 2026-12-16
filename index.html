@@ -450,6 +450,49 @@
         #menu_container a {
             color: #fff;
         }
+        /* closed menu: a slowly morphing, drifting blob with a faint color sheen */
+        .filters:not(.hp_open) {
+            background:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"),
+                radial-gradient(circle at 25% 20%, rgba(140, 90, 255, 0.32), transparent 55%),
+                radial-gradient(circle at 80% 85%, rgba(40, 200, 190, 0.35), transparent 55%),
+                linear-gradient(135deg, rgba(8, 8, 10, 0.92), rgba(40, 40, 48, 0.8));
+            background-size: 160px 160px, 220% 220%, 220% 220%, 100% 100%;
+            animation:
+                blobMorph 10s ease-in-out infinite alternate,
+                blobDrift 14s ease-in-out infinite alternate,
+                blobSheen 12s ease-in-out infinite alternate;
+            transition: scale 0.3s ease;
+        }
+        .filters:not(.hp_open):hover {
+            scale: 1.08;
+        }
+        .filters.hp_open {
+            border-radius: 22px;
+        }
+        @keyframes blobMorph {
+            0%   { border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; }
+            25%  { border-radius: 60% 40% 38% 62% / 55% 38% 62% 45%; }
+            50%  { border-radius: 35% 65% 55% 45% / 62% 55% 45% 38%; }
+            75%  { border-radius: 55% 45% 66% 34% / 38% 62% 38% 62%; }
+            100% { border-radius: 46% 54% 42% 58% / 58% 46% 54% 42%; }
+        }
+        @keyframes blobDrift {
+            0%   { transform: translate(0, 0) rotate(0deg); }
+            33%  { transform: translate(-6px, 5px) rotate(-6deg); }
+            66%  { transform: translate(5px, -4px) rotate(5deg); }
+            100% { transform: translate(-3px, -6px) rotate(-3deg); }
+        }
+        @keyframes blobSheen {
+            0%   { background-position: 0 0, 0% 0%, 100% 100%, 0 0; }
+            100% { background-position: 0 0, 100% 60%, 0% 40%, 0 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .filters:not(.hp_open) {
+                animation: none;
+                border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+            }
+        }
         .filters .filter {
             cursor: pointer;
             font-size: 15px;
