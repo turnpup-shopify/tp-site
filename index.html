@@ -39,7 +39,6 @@
     <script src="js/bootstrap.js"></script>
     <script src="js/sets.js"></script>    
     <div class="Container">
-        <div class="backgroundImage"></div>        
         <div class="topContainer">
             <div class="filters" id="filterContainer">
                 <div id="menu_container">
@@ -820,12 +819,10 @@
         var dh = $(window).scrollTop();
         var vh = $(window).height();
         if (dh > bottomContainerHeight) {
-            $(".backgroundImage").css("background-image", "url('../imgBin/photo.jpg')");
             // document.getElementById("hm").innerHTML = "";
             $(".navicons").hide();
         } else {
             $(".navicons").show();
-            $(".backgroundImage").css("background-image", " url(../imgBin/photo.jpg)");
         }
     })
     </script>
