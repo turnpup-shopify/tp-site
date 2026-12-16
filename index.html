@@ -306,9 +306,11 @@
         </div>
         <!-- PHOTOGRAPHY PHOTOGRAPHY PHOTOGRAPHY -->
         <div class="bottomContainer" id="photography">
-            <div class="subtitle">
-                <p> PHOTOGRAPHY </p>
+            <div class="photoIntro">
+                <p class="photoTitle">PHOTOGRAPHY</p>
+                <p class="photoNote">I like to have fun with photo / video on the side.</p>
             </div>
+            <div class="photoGrid">
             <div class="row">
                 <div class="col-sm-4">
                     <div class="set">
@@ -374,12 +376,8 @@
                     </div>
                 </div>           
             </div>
+            </div>
             <div class="footer_links"  style="width:100%;padding:20px;display:flex;">
-                <div class="linkedTo" style="flex:1 0;text-align:left">
-                    <a href="/blog/optimizing_things.html">how to guides</a>
-                    <br>
-                    <a href="/blog/site_merchandising.html">how to site merchandise</a>
-                </div>
                 <div class="linkedTo" style="flex:1 0;text-align:right">
                     <a href="/ideas"> need web inspiration? </a>
                 </div>
@@ -391,6 +389,56 @@
     <style type="text/css">
         .aboutmecontainer {
             background-color: #000;
+        }
+        #photography {
+            background-color: #000;
+            padding-top: 60px;
+        }
+        #photography .photoIntro {
+            max-width: 640px;
+            margin: 0 auto 16px;
+            padding: 0 16px;
+            text-align: left;
+            font-family: 'Helvetica';
+            font-weight: 400;
+        }
+        #photography .photoIntro p {
+            margin: 0;
+            color: #fff;
+        }
+        #photography .photoTitle {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+        #photography .photoNote {
+            font-size: 14px;
+            line-height: 1.4;
+            opacity: 0.6;
+            margin-top: 4px !important;
+        }
+        #photography .photoGrid {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+        #photography .photoGrid .row {
+            margin: 0 -4px;
+        }
+        #photography .photoGrid .col-sm-4 {
+            padding: 4px;
+        }
+        #photography .photoGrid .set img {
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            opacity: 0.75;
+            transition: opacity 0.2s;
+        }
+        #photography .photoGrid .set:hover img {
+            opacity: 1;
+        }
+        #photography .linkedTo a {
+            color: #888;
         }
         .aboutme p.desc {
             text-transform: none;
