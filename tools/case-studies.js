@@ -4,6 +4,7 @@
 //   node tools/case-studies.js            build all, then commit + push
 //   node tools/case-studies.js --no-push  build all, don't touch git
 //   node tools/case-studies.js --index    only rebuild the /case-studies/ index (no password)
+//   node tools/case-studies.js --preview <page-name>   open a draft unencrypted, outside the repo (no password)
 //
 // Sources live OUTSIDE this public repo, one folder per case study:
 //   ~/Documents/case-studies-private/<page-name>/index.md   (+ any images)
@@ -34,6 +35,7 @@ const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp4': 'video/mp4' };
 const PUSH = !process.argv.includes('--no-push');
 const INDEX_ONLY = process.argv.includes('--index');
+const PREVIEW = process.argv.includes('--preview') ? process.argv[process.argv.indexOf('--preview') + 1] : null;
 
 function die(msg) { console.error('\n' + msg); process.exit(1); }
 
@@ -78,8 +80,16 @@ function renderMarkdown(md, slug) {
   const html = template
     .split('{{TITLE}}').join(escapeHtml(title))
     .replace('{{HEADER}}', () => header)
-    .replace('{{CONTENT}}', () => marked.parse(content));
+    .replace('{{CONTENT}}', () => styleTables(marked.parse(content)));
   return { title, html };
+}
+
+// one-row tables become stat tiles; every table scrolls sideways on small screens
+function styleTables(html) {
+  return html.replace(/<table>([\s\S]*?)<\/table>/g, (m, inner) => {
+    const rows = (inner.match(/<tbody>([\s\S]*?)<\/tbody>/) || [, ''])[1].match(/<tr>/g) || [];
+    return `<div class="table-wrap"><table${rows.length === 1 ? ' class="stats"' : ''}>${inner}</table></div>`;
+  });
 }
 
 // swap relative image paths for data URIs so images are locked inside the page too
@@ -135,12 +145,26 @@ function buildIndex() {
   return items.length;
 }
 
+// renders one draft to a temp file outside the repo and opens it; nothing is encrypted or published
+function preview(slug) {
+  const dir = path.join(SRC_ROOT, slug || '');
+  const md = path.join(dir, 'index.md');
+  if (!slug || !fs.existsSync(md)) die(`No draft at ${md}`);
+  const { html } = renderMarkdown(fs.readFileSync(md, 'utf8'), slug);
+  const out = path.join(os.tmpdir(), 'case-study-preview', `${slug}.html`);
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, inlineAssets(html, dir, w => console.log(`  ! ${w}`)));
+  console.log(`Preview: ${out}`);
+  if (process.platform === 'darwin' && !process.env.NO_OPEN) execFileSync('open', [out]);
+}
+
 function git(...args) {
   return execFileSync('git', args, { cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
 (async () => {
   if (INDEX_ONLY) return console.log(`Index rebuilt with ${buildIndex()} case studies (not pushed).`);
+  if (PREVIEW) return preview(PREVIEW);
 
   if (SRC_ROOT === REPO || SRC_ROOT.startsWith(REPO + path.sep)) {
     die('Refusing: the source folder is inside the site repo, which is public on GitHub.');
