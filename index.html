@@ -99,8 +99,8 @@
                     </div>
                 </div>                                                        
             </div>
-            <div class="row" id="topOfGrid">                
-                <div class="col-sm-4">
+            <div class="row fourUp" id="topOfGrid">                
+                <div class="col-sm-3">
                     <div class="set">
                         <img id="wands" src="/indexFiles/wolf_home.jpg" width="100%">
                         <div class="overlay">
@@ -112,7 +112,7 @@
                         </div>
                     </div>
                 </div>
-                <!-- <div class="col-sm-4">
+                <!-- <div class="col-sm-3">
                     <div class="set">
                         <img id="hapny" src="/indexFiles/htgtfurniture-homepage.png" width="100%">
                         <div class="overlay">
@@ -124,7 +124,7 @@
                         </div>
                     </div>
                 </div> -->
-                <div class="col-sm-4">
+                <div class="col-sm-3">
                     <div class="set">
                         <img id="hapny" src="/indexFiles/hapny_portfolio.png" width="100%">
                         <div class="overlay">
@@ -136,7 +136,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-sm-4">
+                <div class="col-sm-3">
                     <div class="set">
                         <img id="hapny" src="/indexFiles/drinkblu.png" width="100%">
                         <div class="overlay">
@@ -148,7 +148,7 @@
                         </div>
                     </div>
                 </div>
-                <!-- <div class="col-sm-4">
+                <!-- <div class="col-sm-3">
                     <div class="set">
                         <img id="offe_market" src="/indexFiles/offe_market.jpg" width="100%">
                         <div class="overlay">
@@ -160,7 +160,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-sm-4">
+                <div class="col-sm-3">
                     <div class="set">
                         <img id="3d" src="indexFiles/menu.png" width="100%">
                         <div class="overlay">
@@ -172,6 +172,16 @@
                         </div>
                     </div>
                 </div>                                                           -->
+                <div class="col-sm-3">
+                    <div class="set" data-info="leisure">
+                        <img src="/indexFiles/leisure.jpg" width="100%">
+                        <div class="overlay">
+                            <div class="alt">
+                                <p><b>INITIAL SITE BUILD + NFT INTEGRATION</b>LEISURE HYDRATION</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>            
             <div class="row" id="BusinessSection">
                 <div class="col-sm-4">
@@ -383,6 +393,9 @@
         </div>
     </div>
     <style type="text/css">
+        body {
+            background-color: #000;
+        }
         .topContainer {
             background-color: #161616;
             color: #eeede9;
@@ -423,6 +436,12 @@
         }
         .topContainer .row {
             background-color: #000;
+        }
+        .topContainer .row.fourUp .col-sm-3 {
+            padding: 0;
+        }
+        .topContainer .row.fourUp .set img {
+            aspect-ratio: 3 / 2;
         }
         .topContainer .set img {
             opacity: 0.85;
@@ -524,6 +543,11 @@
         #infoModal ul {
             margin: 0;
             padding-left: 18px;
+        }
+        #infoModal .infoCredit {
+            margin: 14px 0 0;
+            font-size: 12px;
+            opacity: 0.5;
         }
         #infoModal li {
             margin-bottom: 10px;
@@ -640,11 +664,6 @@
                 $(".filters").addClass("closedFilters");
                 $(".filters").removeClass("expandedFilters");
             }    
-            if (window.innerHeight + window.scrollY >= document.body.offsetHeight-3) {
-                document.querySelector('body').style.backgroundColor="blue";                
-            } else {
-                document.querySelector('body').style.backgroundColor="red";
-            }             
             // about me controls
             console.log((window.scrollY + window.innerHeight) + "   " + (document.querySelector(".aboutmecontainer").offsetTop));
             if (window.scrollY + window.innerHeight >= document.querySelector(".aboutmecontainer").offsetTop + 10){
@@ -748,6 +767,7 @@
             <p class="infoTitle" id="infoTitle"></p>
             <p class="infoRole"></p>
             <ul></ul>
+            <p class="infoCredit"></p>
         </div>
     </div>
     <script>
@@ -819,6 +839,16 @@
                 "Stepped in over the course of several years to keep the website looking premium and evolving as the business grew."
             ]
         },
+        "leisure": {
+            title: "Leisure Hydration",
+            role: "Initial site build · NFT integration",
+            points: [
+                "Built the initial ecommerce site for Leisure, a functional hydration drink with natural electrolytes and vitamins.",
+                "Integrated 1,000 unique illustrated NFTs into a Web3 product launch that built a community of early customers.",
+                "The NFT launch took Third Place at the 2023 Dieline Awards (NFT category)."
+            ],
+            credit: "Illustration by Poyant Studio · Branding by Sean Morse"
+        },
         "https://www.milkbarstore.com/": {
             title: "Milk Bar",
             role: "Director, Digital Product / E-commerce · 2021–2022 · New York",
@@ -859,6 +889,9 @@
                 li.textContent = point;
                 list.appendChild(li);
             });
+            var credit = modal.querySelector(".infoCredit");
+            credit.textContent = info.credit || "";
+            credit.style.display = info.credit ? "" : "none";
             modal.classList.add("open");
             modal.querySelector(".infoClose").focus();
         }
@@ -869,7 +902,7 @@
 
         document.querySelectorAll(".topContainer .set").forEach(function(set) {
             var link = set.querySelector("a[href]");
-            var info = link && TILE_INFO[link.getAttribute("href")];
+            var info = TILE_INFO[set.dataset.info || (link && link.getAttribute("href"))];
             if (!info) return;
             var btn = document.createElement("button");
             btn.className = "infoBtn";
