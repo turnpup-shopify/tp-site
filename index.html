@@ -48,6 +48,7 @@
                     </a>
                 </div>
                 <div id="filtersss" class="closedFilters">
+                    <div class="filter" onclick="filterFD()">First Day</div>
                     <div class="filter" onclick="filterILIA()">ILIA Beauty</div>
 					<div class="filter" onclick="filterPM()">Wolf & Shepherd</div>
                     <div class="filter" onclick="filterBiz()">Nike</div>
@@ -60,6 +61,44 @@
             </div>
             <div class="subtitle">
                     <p> CONTRIBUTIONS </p>
+            </div>
+            <div class="row" id="firstDay">
+                <div class="col-sm-4">
+                    <div class="set" data-info="fd-bundle">
+                        <img src="/indexFiles/fd_bundle.jpg" width="100%">
+                        <div class="overlay">
+                            <a href="https://firstday.com/pages/family-bundle-builder">
+                            <div class="alt">
+                                <p><b>BUNDLE BUILDER</b>FIRST DAY</p>
+                            </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="set" data-info="fd-redesign">
+                        <img src="/indexFiles/fd_redesign.jpg" width="100%">
+                        <div class="overlay">
+                            <a href="https://firstday.com">
+                            <div class="alt">
+                                <p><b>WEBSITE REDESIGN</b>FIRST DAY</p>
+                            </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="set" data-info="fd-cro">
+                        <img src="/indexFiles/fd_cro.jpg" width="100%">
+                        <div class="overlay">
+                            <a href="https://firstday.com/products/kids-enrichment-vitamin">
+                            <div class="alt">
+                                <p><b>CRO ENGINE</b>FIRST DAY</p>
+                            </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
             </div>
 			<div class="row" id="topOfGrid">                
                 <div class="col-sm-4">
@@ -322,16 +361,6 @@
             <div class="row">
                 <div class="col-sm-4">
                     <div class="set">
-                        <img src="https://farm4.staticflickr.com/3874/14839335864_6d24359d28.jpg">
-                            <div class="overlay">
-                                <a href="works/photos?set=people">
-                                <div class="text">People</div>
-                                </a>
-                            </div>
-                    </div>
-                </div>
-                <div class="col-sm-4">
-                    <div class="set">
                         <img src="https://farm9.staticflickr.com/8369/8413025106_96d6ca0374_b.jpg" alt="IMG_1651" id="Third_Click">
                             <div class="overlay">
                                 <a href="works/photos?set=nature">
@@ -340,19 +369,7 @@
                             </div>
                         </a>
                     </div>
-                </div>   
-                <div class="col-sm-4">
-                    <div class="set">
-                        <img src="https://c1.staticflickr.com/5/4251/34155026774_71f77be46d_k.jpg">
-                            <div class="overlay">
-                                <a href="works/photos?set=iceland">
-                                <div class="text">Iceland</div>
-                                </a>
-                            </div>
-                    </div>
-                </div>                         
-            </div>
-            <div class="row">
+                </div>
                 <div class="col-sm-4">
                     <div class="set">
                         <img src="https://farm4.staticflickr.com/3805/13914375343_c09fa77c85_b.jpg">
@@ -372,7 +389,7 @@
                                 </a>
                             </div>
                     </div>
-                </div> 
+                </div>
                 <div class="col-sm-4">
                     <div class="set">
                         <img src="https://farm7.staticflickr.com/6138/5988379494_a0c8a10bab_b.jpg">
@@ -382,7 +399,7 @@
                                 </a>
                         </div>
                     </div>
-                </div>           
+                </div>
             </div>
             </div>
             <div class="footer_links"  style="width:100%;padding:20px;display:flex;">
@@ -601,8 +618,8 @@
             margin: 0 -4px;
         }
         #photography .photoGrid .col-sm-4 {
-            flex: 0 0 33.333%;
-            max-width: 33.333%;
+            flex: 0 0 25%;
+            max-width: 25%;
             padding: 4px;
         }
         #photography .photoGrid .set img {
@@ -731,10 +748,11 @@
             scrollTop: $(".topContainer .row").eq(n).offset().top - 50
         }, "slow");
     }
-	function filterILIA() { scrollToRow(0); }
-    function filterPM() { scrollToRow(1); }
-    function filterBiz() { scrollToRow(2); }
-    function filterDes() { scrollToRow(3); }
+    function filterFD() { scrollToRow(0); }
+	function filterILIA() { scrollToRow(1); }
+    function filterPM() { scrollToRow(2); }
+    function filterBiz() { scrollToRow(3); }
+    function filterDes() { scrollToRow(4); }
     function scrollToPhotos() {
         $('html, body').animate({
             scrollTop: $(".bottomContainer").offset().top + 30
@@ -784,6 +802,29 @@
     <script>
     // details behind the "i" button on contribution tiles, keyed by the tile's link
     var TILE_INFO = {
+        "fd-bundle": {
+            title: "Bundle Builder",
+            role: "First Day · VP of Digital Product / E-commerce",
+            points: [
+                "A major win: a personalized bundle builder where families build one box across ages and needs.",
+                "Tiered pack savings and free gifts unlock as the bundle grows, moving shoppers from a single product to a multi-product subscription."
+            ]
+        },
+        "fd-redesign": {
+            title: "Website Redesign",
+            role: "First Day · VP of Digital Product / E-commerce",
+            points: [
+                "Led the redesign of firstday.com for a subscription supplement brand serving families from toddlers to teens."
+            ]
+        },
+        "fd-cro": {
+            title: "CRO Engine",
+            role: "First Day · VP of Digital Product / E-commerce",
+            points: [
+                "Built the conversion rate optimization engine that let the e-commerce channel fuel growth for the whole business.",
+                "Helped carry the company from 8 to 9 figures in revenue."
+            ]
+        },
         "https://iliabeauty.com": {
             title: "ILIA Beauty",
             role: "Senior Director, Digital Product / E-commerce · 2024–2025 · Los Angeles",
