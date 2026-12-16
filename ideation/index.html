@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ideation Studio</title>
+<meta name="robots" content="noindex">
+<link rel="shortcut icon" href="/favicon.ico">
+<style>
+:root{
+  --bg:#07080b;
+  --glass:rgba(255,255,255,.055);
+  --glass-2:rgba(255,255,255,.09);
+  --line:rgba(255,255,255,.10);
+  --line-2:rgba(255,255,255,.18);
+  --ink:#eceef2;
+  --ink-2:rgba(236,238,242,.66);
+  --ink-3:rgba(236,238,242,.42);
+  --accent:#ff5a8a;          /* the pink S from the sketch */
+  --accent-2:#8b7bff;
+  --good:#5fe0b0;
+  --r:14px;
+  --fs:13px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{
+  font:400 var(--fs)/1.5 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden;
+}
+/* ambient blobs behind the glass */
+.amb{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.amb i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.38;animation:drift 28s ease-in-out infinite alternate}
+.amb i:nth-child(1){width:46vmax;height:46vmax;left:-12vmax;top:-14vmax;background:#5b2bff}
+.amb i:nth-child(2){width:38vmax;height:38vmax;right:-14vmax;top:22vh;background:#ff2f6d;animation-duration:34s;opacity:.26}
+.amb i:nth-child(3){width:30vmax;height:30vmax;left:20vw;bottom:-16vmax;background:#00b3a4;animation-duration:40s;opacity:.2}
+@keyframes drift{to{transform:translate(6vmax,4vmax) scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.amb i{animation:none}}
+
+.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:18px 16px 120px}
+.glass{
+  background:var(--glass);border:1px solid var(--line);border-radius:var(--r);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);
+  box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 10px 30px rgba(0,0,0,.35);
+}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea{font:inherit;color:var(--ink)}
+.muted{color:var(--ink-2)}
+.faint{color:var(--ink-3)}
+.eyebrow{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.brand{font-weight:600;font-size:14px;letter-spacing:-.01em;display:flex;align-items:center;gap:7px}
+.brand b{color:var(--accent);font-size:17px;font-weight:700}
+.top .sp{flex:1}
+.pill{
+  border:1px solid var(--line);background:var(--glass);border-radius:999px;padding:5px 11px;
+  font-size:12px;line-height:1.2;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.pill:hover{background:var(--glass-2);border-color:var(--line-2)}
+.pill.on{background:rgba(255,255,255,.92);color:#0b0c10;border-color:transparent}
+.pill .ct{background:var(--accent);color:#fff;border-radius:999px;font-size:10px;padding:1px 6px;font-weight:600}
+.pill.ghost{background:transparent}
+
+/* studios (rooms) */
+.studios{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.studios::-webkit-scrollbar{display:none}
+.studios .pill{max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.studios .pill .x{opacity:.45;margin-left:2px}
+.studios .pill .x:hover{opacity:1}
+
+/* topic */
+.topic{padding:14px 16px}
+.topic input{
+  width:100%;background:none;border:0;outline:0;font-size:19px;font-weight:600;letter-spacing:-.015em;padding:4px 0 2px;
+}
+.topic input::placeholder{color:var(--ink-3);font-weight:500}
+
+/* stepper */
+.steps{display:flex;gap:4px;margin:12px 0}
+.step{
+  flex:1;min-width:0;border:1px solid var(--line);background:var(--glass);border-radius:10px;
+  padding:7px 8px 8px;text-align:left;transition:.15s;
+}
+.step:hover{border-color:var(--line-2)}
+.step .n{font-size:10px;color:var(--ink-3);display:flex;align-items:center;gap:5px}
+.step .n .dot{width:6px;height:6px;border-radius:50%;background:var(--line-2)}
+.step.done .n .dot{background:var(--good)}
+.step .t{display:block;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step.on{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}
+.step.on .n .dot{background:var(--accent)}
+@media (max-width:520px){
+  .step{padding:7px 6px}
+  .step .t{font-size:11px}
+  .step .n span{display:none}
+}
+
+/* panel */
+.panel{padding:16px}
+.panel-h{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.panel-h h2{font-size:16px}
+.panel-h p{margin:3px 0 0;color:var(--ink-2);font-size:12.5px}
+.panel-h .sp{flex:1}
+.fade{animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.btn{
+  border:1px solid var(--line-2);background:rgba(255,255,255,.08);border-radius:9px;padding:7px 12px;font-size:12.5px;font-weight:500;
+}
+.btn:hover{background:rgba(255,255,255,.14)}
+.btn.pri{background:var(--ink);color:#0b0c10;border-color:transparent;font-weight:600}
+.btn.pri:hover{background:#fff}
+.btn.sm{padding:4px 9px;font-size:11.5px;border-radius:8px}
+.btn.link{background:none;border:0;padding:4px 2px;color:var(--ink-2)}
+.btn.link:hover{color:var(--ink)}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+
+.field{
+  width:100%;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;padding:9px 11px;outline:0;resize:vertical;
+}
+.field:focus{border-color:rgba(255,255,255,.35);background:rgba(0,0,0,.35)}
+.field::placeholder{color:var(--ink-3)}
+
+/* checklist */
+.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+.check:last-child{border-bottom:0}
+.box{width:16px;height:16px;border-radius:5px;border:1px solid var(--line-2);flex:none;margin-top:1px;display:grid;place-items:center;font-size:10px}
+.check.on .box{background:var(--good);border-color:transparent;color:#05231a}
+.check b{font-weight:500;display:block}
+.check small{color:var(--ink-3);font-size:11.5px}
+
+/* disclosure */
+details.more{border:1px solid var(--line);border-radius:10px;margin-top:10px;background:rgba(0,0,0,.15)}
+details.more>summary{list-style:none;padding:9px 12px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:"+";margin-left:auto;color:var(--ink-3);font-size:15px;line-height:1}
+details.more[open]>summary::after{content:"–"}
+details.more>.in{padding:0 12px 12px;color:var(--ink-2);font-size:12.5px}
+details.more .cnt{font-size:10.5px;color:var(--ink-3);font-weight:400}
+
+blockquote.q{margin:0;padding:2px 0 2px 12px;border-left:2px solid var(--accent);font-style:italic;color:var(--ink)}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{
+  border:1px solid var(--line-2);background:rgba(255,255,255,.07);border-radius:8px;padding:4px 6px 4px 9px;font-size:12px;
+  display:inline-flex;align-items:center;gap:4px;
+}
+.chip button{background:none;border:0;padding:0 3px;color:var(--ink-3);font-size:13px;line-height:1}
+.chip button:hover{color:var(--ink)}
+.chip.sel{background:var(--ink);color:#0b0c10;border-color:transparent}
+.chip.sel button{color:rgba(0,0,0,.45)}
+.add{display:flex;gap:6px;margin-top:8px}
+.add .field{padding:7px 10px}
+
+/* method tabs */
+.seg{display:flex;gap:4px;padding:3px;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:11px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;border-radius:8px;padding:6px 8px;font-size:12px;font-weight:500;color:var(--ink-2)}
+.seg button.on{background:rgba(255,255,255,.14);color:var(--ink)}
+
+.target{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px;padding-bottom:2px}
+.target::-webkit-scrollbar{display:none}
+.target .lbl{font-size:11px;color:var(--ink-3);white-space:nowrap}
+
+/* SCAMPER */
+.letters{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:12px}
+.letter{
+  border:1px solid var(--line);background:var(--glass);border-radius:10px;padding:8px 0 6px;text-align:center;
+}
+.letter b{display:block;font-size:17px;font-weight:700;line-height:1.1}
+.letter small{display:block;font-size:9.5px;color:var(--ink-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.letter .k{font-size:9px;color:var(--good);height:12px;display:block}
+.letter.on{background:rgba(255,90,138,.16);border-color:rgba(255,90,138,.55)}
+.letter.on b{color:var(--accent)}
+
+.cells{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+@media (min-width:640px){.cells{grid-template-columns:repeat(4,1fr)}}
+.cell{
+  position:relative;border:1px dashed var(--line-2);border-radius:10px;background:rgba(0,0,0,.2);min-height:86px;display:flex;flex-direction:column;
+}
+.cell.filled{border-style:solid;background:rgba(255,255,255,.05)}
+.cell .lead{font-size:10.5px;color:var(--accent);font-weight:600;padding:7px 9px 0}
+.cell textarea{flex:1;background:none;border:0;outline:0;resize:none;padding:2px 9px 8px;font-size:12px;line-height:1.4;min-height:58px}
+.cell textarea::placeholder{color:var(--ink-3)}
+.cell .star{position:absolute;top:4px;right:5px;background:none;border:0;font-size:12px;color:var(--ink-3);padding:2px}
+.cell .star.on{color:#ffd166}
+
+/* prompt card */
+.card{border:1px solid var(--line-2);border-radius:12px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));padding:14px}
+.card .meta{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.card .meta .sp{flex:1}
+.card h3{font-size:15px;margin-bottom:4px}
+.card .prompt{font-size:13.5px;color:var(--ink);margin:0 0 4px}
+.card .hint{font-size:11.5px;color:var(--ink-3);margin:0}
+.nav{display:flex;gap:4px;align-items:center}
+.nav .btn{padding:3px 8px}
+.lenses{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+
+.answer{display:flex;gap:6px;margin-top:10px;align-items:flex-end}
+.answer textarea{min-height:40px;max-height:160px}
+.mini{list-style:none;margin:10px 0 0;padding:0}
+.mini li{display:flex;gap:8px;align-items:flex-start;font-size:12px;padding:6px 0;border-top:1px solid var(--line);color:var(--ink-2)}
+.mini li span{flex:1}
+
+/* timer */
+.timer{display:flex;flex-direction:column;align-items:center;padding:8px 0 4px}
+.ring{width:150px;height:150px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .tv{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+/* ideas drawer */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;z-index:21;right:0;top:0;bottom:0;width:min(380px,100vw);
+  background:rgba(14,15,20,.78);border-left:1px solid var(--line);
+  -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+  transform:translateX(100%);transition:transform .25s ease,visibility 0s .25s;visibility:hidden;display:flex;flex-direction:column;
+}
+.drawer.on{transform:none;visibility:visible;transition:transform .25s ease}
+@media (max-width:600px){
+  .drawer{top:auto;left:0;width:auto;height:82vh;border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;transform:translateY(100%)}
+}
+.drawer header{display:flex;align-items:center;gap:8px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.drawer header h2{font-size:15px}
+.drawer header .sp{flex:1}
+.drawer .body{overflow:auto;padding:8px 16px 24px;flex:1}
+.idea{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.idea .tx{flex:1;font-size:12.5px}
+.idea .src{display:block;font-size:10.5px;color:var(--ink-3);margin-top:1px}
+.idea button{background:none;border:0;color:var(--ink-3);padding:1px 3px;font-size:13px}
+.idea button:hover{color:var(--ink)}
+.idea .st.on{color:#ffd166}
+.empty{color:var(--ink-3);font-size:12.5px;padding:24px 0;text-align:center}
+
+/* floating ideas button on mobile */
+.fab{
+  position:fixed;z-index:15;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));
+  border-radius:999px;padding:10px 15px;font-weight:600;font-size:12.5px;
+  background:rgba(255,255,255,.92);color:#0b0c10;border:0;box-shadow:0 8px 24px rgba(0,0,0,.45);
+  display:flex;align-items:center;gap:7px;
+}
+.fab .ct{background:var(--accent);color:#fff;border-radius:999px;font-size:10.5px;padding:1px 7px}
+.toast{position:fixed;left:50%;bottom:76px;transform:translate(-50%,10px);opacity:0;z-index:30;
+  background:rgba(255,255,255,.95);color:#0b0c10;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:500;transition:.2s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+kbd{font:inherit;font-size:10.5px;border:1px solid var(--line-2);border-radius:4px;padding:0 4px;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="amb" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><b>S</b>Ideation Studio</div>
+    <div class="sp"></div>
+    <button class="pill ghost" id="newStudio" title="Open another studio — keep several ideas running at once">+ Studio</button>
+  </div>
+
+  <div class="studios" id="studios"></div>
+
+  <div class="glass topic">
+    <div class="eyebrow">What are you thinking about?</div>
+    <input id="topic" placeholder="e.g. a lunch bag, a newsletter, a checkout flow…" autocomplete="off">
+  </div>
+
+  <div class="steps" id="steps"></div>
+
+  <section class="glass panel" id="panel"></section>
+</div>
+
+<button class="fab" id="fab">Ideas <span class="ct" id="fabCt">0</span></button>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Idea bank">
+  <header>
+    <h2>Idea bank</h2>
+    <div class="sp"></div>
+    <button class="pill" id="filterStar">★ only</button>
+    <button class="pill" id="copyIdeas">Copy</button>
+    <button class="pill ghost" id="closeDrawer" aria-label="Close">✕</button>
+  </header>
+  <div class="body" id="ideaList"></div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+/* ---------- content ---------- */
+const STEPS = [
+  {id:'prime',   t:'Prime',      sub:'Set the room'},
+  {id:'break',   t:'Break down', sub:'Pick it apart'},
+  {id:'research',t:'Research',   sub:'Study the best'},
+  {id:'incubate',t:'Incubate',   sub:'🎧 🎷 step away'},
+  {id:'generate',t:'Generate',   sub:'Tactics'},
+];
+
+const SCAMPER = [
+  {k:'S', n:'Substitute', q:[
+    'What part of {x} could be swapped for something else?',
+    'What material, shape or mechanism could replace the current one?',
+    'Who else could do this job? What else could do it?']},
+  {k:'C', n:'Combine', q:[
+    'What could {x} merge with to become more useful?',
+    'Which two parts could become one?',
+    'What would happen if you bundled it with something it never sits next to?']},
+  {k:'A', n:'Adapt', q:[
+    'What else is like {x}? What could you borrow from it?',
+    'Which idea from another field could be adapted here?',
+    'What worked in the past that could be reshaped for this?']},
+  {k:'M', n:'Modify · Magnify · Minify', q:[
+    'What if one part of {x} were 10× bigger? 10× smaller?',
+    'What could you add — time, strength, frequency, a feature?',
+    'What could be lighter, shorter, slimmer, quieter?']},
+  {k:'P', n:'Put to another use', q:[
+    'Who else could use {x}, and for what?',
+    'What would it be in a totally different setting?',
+    'What could the leftovers or by-products be used for?']},
+  {k:'E', n:'Eliminate', q:[
+    'What could you remove from {x} and still have it work?',
+    'Which rule, step or part is unnecessary?',
+    'What does the bare-bones version look like?']},
+  {k:'R', n:'Rearrange · Reverse', q:[
+    'What if the order, layout or sequence of {x} changed?',
+    'What if you flipped it — inside out, upside down, backwards?',
+    'What if the user did the last step first?']},
+];
+
+const LENSES = [
+  {id:'zoom', n:'Zoom', d:'Niche in or get abstract', t:[
+    ['Zoom in & out','Go niche on one tiny detail of {x}. Then pull way back — what is it, abstractly?'],
+    ['Blur & sharpen','Blur {x} into a vague shape. What remains? Now sharpen one edge into focus.'],
+    ['Bare bones','Minimize {x} to the bare bones. What is the one thing it must do?'],
+    ['Primary traits, flipped','List the primary characteristics of {x}. Flip each one.'],
+    ['Define it, contradict it','Write a one-line definition of {x}. Now write its opposite and make that work.'],
+  ]},
+  {id:'flip', n:'Break it', d:'Challenge what’s assumed', t:[
+    ['Assume you’re incorrect','Assume everything you believe about {x} is wrong. What would be true instead?'],
+    ['Break the rules','What are the unwritten rules of {x}? Break one on purpose.'],
+    ['Force it to be different','Assume {x} is already completely different. Describe it.'],
+    ['A different path','Pick the path you would never take with {x}. Walk down it for 5 ideas.'],
+    ['Solve it another way','What is {x} actually solving? Solve that problem without {x}.'],
+  ]},
+  {id:'stretch', n:'Stretch', d:'Exaggerate, shift time', t:[
+    ['Exaggerate','No constraints: unlimited budget, time, tech. What does {x} become?'],
+    ['List the constraints','List every constraint on {x}. Which one, removed, changes everything?'],
+    ['50 years out','How does {x} look in 50 years?'],
+    ['Change over time','How does {x} change over a day, a year, a lifetime of use?'],
+    ['Before & after','What happens right before and right after someone uses {x}? Own one of those moments.'],
+    ['Thought experiment','Run a thought experiment: what if {x} existed in a world without ___?'],
+  ]},
+  {id:'context', n:'Shift context', d:'New places, new people', t:[
+    ['Different context','Drop {x} into a different context — a hospital, a festival, space, a kid’s room.'],
+    ['Someone else uses it','How would a chef, a pilot, a 7-year-old or a grandparent use {x}?'],
+    ['Juxtapose','Pair {x} with something never found next to it (Banksy: 2D in a 3D world).'],
+    ['Remix / blend','Blend {x} with an unrelated favorite thing. What’s the remix?'],
+    ['More use cases','List 10 more use cases for {x}, even silly ones.'],
+  ]},
+  {id:'outside', n:'Look outside', d:'Trends, markets, outsiders', t:[
+    ['Hunt trends','What trends are rising near {x}? Ride one.'],
+    ['Other markets','How is this solved in other markets or countries?'],
+    ['Missed opportunities','Which similar companies missed a key opportunity? What was it?'],
+    ['Read the reviews','What do reviews & comments on similar products complain about or love?'],
+    ['Ask outsiders','Who outside your bubble could suggest what you’re missing? What would they say?'],
+    ['Why it works','Why do the best versions of {x} work? Get curious about the mechanism.'],
+  ]},
+  {id:'people', n:'People', d:'Needs & empathy', t:[
+    ['Empathy','Be the person using {x} on a bad day. What do they feel?'],
+    ['List the needs','List the needs {x} serves — practical, emotional, social.'],
+    ['Inspired by…','List what inspires you here. What would each inspiration do with {x}?'],
+    ['Ask about what exists','Pick something that already exists in this space. Ask it 5 questions.'],
+  ]},
+];
+
+const WS = [
+  ['Why','Why does {x} exist? Ask why 5 times.'],
+  ['What if','What if {x} ___? Finish the sentence 5 ways.'],
+  ['How','How else could {x} be made, delivered or experienced?'],
+  ['Where','Where else could {x} live or be used?'],
+  ['When','When is {x} needed most? When is it useless?'],
+  ['Who','Who is {x} not for yet? Who would love it?'],
+];
+
+/* ---------- state ---------- */
+const KEY = 'ideation-studio-v1';
+const uid = () => Math.random().toString(36).slice(2, 9);
+const blankStudio = () => ({
+  id: uid(), topic: '', step: 'prime', done: {}, prime: {},
+  parts: [], research: {best: [], insp: [], reviews: []},
+  ideas: [], method: 'scamper', letter: 'S', lens: 'zoom', idx: {}, target: null,
+});
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+if (!S || !S.studios || !S.studios.length) { const s = blankStudio(); S = {studios: [s], active: s.id, starOnly: false}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const cur = () => S.studios.find(s => s.id === S.active) || S.studios[0];
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fill = (q, st) => esc(q).replace(/\{x\}/g, `<b>${esc(st.target || st.topic || 'it')}</b>`);
+const toast = (m) => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1400); };
+function addIdea(text, src, extra = {}) {
+  text = text.trim(); if (!text) return null;
+  const st = cur(); const i = {id: uid(), text, src, star: false, on: st.target || '', ...extra};
+  st.ideas.push(i); save(); counts(); return i;
+}
+
+/* ---------- studios ---------- */
+function renderStudios() {
+  const el = $('studios');
+  if (S.studios.length < 2) { el.style.display = 'none'; return; }
+  el.style.display = '';
+  el.innerHTML = S.studios.map((s, n) =>
+    `<button class="pill ${s.id === S.active ? 'on' : ''}" data-s="${s.id}">${esc(s.topic || 'Studio ' + (n + 1))}<span class="x" data-x="${s.id}" title="Close studio">×</span></button>`
+  ).join('');
+}
+$('studios').onclick = e => {
+  const x = e.target.closest('[data-x]');
+  if (x) {
+    const s = S.studios.find(s => s.id === x.dataset.x);
+    if (s.ideas.length && !confirm(`Close “${s.topic || 'this studio'}” and its ${s.ideas.length} ideas?`)) return;
+    S.studios = S.studios.filter(t => t !== s);
+    if (S.active === s.id) S.active = S.studios[0].id;
+    save(); renderAll(); return;
+  }
+  const b = e.target.closest('[data-s]'); if (!b) return;
+  S.active = b.dataset.s; save(); renderAll();
+};
+$('newStudio').onclick = () => {
+  const s = blankStudio(); S.studios.push(s); S.active = s.id; save(); renderAll();
+  $('topic').focus(); toast('New studio open — hop back anytime');
+};
+
+/* ---------- topic ---------- */
+$('topic').oninput = e => { cur().topic = e.target.value; save(); renderStudios(); };
+
+/* ---------- steps ---------- */
+function renderSteps() {
+  const st = cur();
+  $('steps').innerHTML = STEPS.map((s, i) =>
+    `<button class="step ${st.step === s.id ? 'on' : ''} ${st.done[s.id] ? 'done' : ''}" data-step="${s.id}">
+       <span class="n"><i class="dot"></i>0${i + 1}<span>· ${esc(s.sub)}</span></span>
+       <span class="t">${esc(s.t)}</span></button>`).join('');
+}
+$('steps').onclick = e => { const b = e.target.closest('[data-step]'); if (!b) return; go(b.dataset.step); };
+function go(id) { cur().step = id; save(); renderSteps(); renderPanel(); }
+function next() {
+  const st = cur(); st.done[st.step] = true;
+  const i = STEPS.findIndex(s => s.id === st.step);
+  go(STEPS[Math.min(i + 1, STEPS.length - 1)].id);
+  window.scrollTo({top: $('steps').offsetTop - 10, behavior: 'smooth'});
+}
+const foot = (label = 'Next') =>
+  `<div class="foot"><span class="faint" style="font-size:11.5px">Skip around anytime — steps aren’t a cage.</span><button class="btn pri" data-act="next">${label} →</button></div>`;
+
+/* ---------- panels ---------- */
+const P = {};
+
+P.prime = st => {
+  const items = [
+    ['mood','Get in a good mood','Walk, snack, laugh — whatever works. Ideas come easier.'],
+    ['quiet','Nothing to look at or listen to','No feeds, no podcast. Give your brain the empty room.'],
+    ['phone','Phone face-down','Or in another room.'],
+    ['time','Pick a time box','Short and loose beats long and forced.'],
+  ];
+  return `
+    <div class="panel-h"><div><h2>Set the room</h2><p>Two conditions first: a good mood, and no inputs.</p></div></div>
+    ${items.map(([k, b, s]) => `<div class="check ${st.prime[k] ? 'on' : ''}" data-prime="${k}"><span class="box">${st.prime[k] ? '✓' : ''}</span><div><b>${b}</b><small>${s}</small></div></div>`).join('')}
+    <details class="more"><summary>Run several studios at once</summary><div class="in">
+      <blockquote class="q">She keeps four or five studios running at the same time… whenever the moment leaves, she goes to the next one.</blockquote>
+      <p style="margin:10px 0 8px">Process isn’t one sitting. Open a second studio with <b>+ Studio</b> up top. When an idea stalls, hop rooms instead of forcing it.</p>
+      <button class="btn sm" data-act="studio">+ Open another studio</button>
+    </div></details>
+    ${foot('Break it down')}`;
+};
+
+P.break = st => `
+  <div class="panel-h"><div><h2>Pick something cool. Break it down.</h2><p>List its parts, traits and features. Each one becomes something to run tactics on.</p></div></div>
+  <div class="eyebrow">Parts of ${esc(st.topic || 'the thing')} <span class="cnt">· ${st.parts.length}</span></div>
+  <div class="chips">${st.parts.map((p, i) => `<span class="chip">${esc(p)}<button data-delpart="${i}" aria-label="Remove">×</button></span>`).join('') || '<span class="faint" style="font-size:12px">Nothing yet.</span>'}</div>
+  <form class="add" data-form="part"><input class="field" name="v" placeholder="Handle, zipper, compartments, the way it’s carried…" autocomplete="off"><button class="btn">Add</button></form>
+  <details class="more"><summary>Stuck? Ways to break it down</summary><div class="in">
+    <ul style="margin:0;padding-left:16px;line-height:1.8">
+      <li>Physical parts — what is it made of?</li>
+      <li>Primary characteristics — size, shape, color, speed, price</li>
+      <li>The job — what is it solving, step by step?</li>
+      <li>The moments — before, during and after use</li>
+      <li>The people — who makes it, sells it, uses it, fixes it</li>
+    </ul></div></details>
+  ${foot('Research the best')}`;
+
+const LISTS = [
+  ['best','Best in class','Who does this best? Note what makes it great.','e.g. Brand X’s onboarding…'],
+  ['insp','Inspired by','Things outside this space you’re drawn to.','A building, a song, a game mechanic…'],
+  ['reviews','Reviews & comments','What people love and complain about in similar products.','“Wish it had…”'],
+];
+P.research = st => `
+  <div class="panel-h"><div><h2>Study the best</h2><p>Collect references, then let them go. Open one list at a time.</p></div></div>
+  ${LISTS.map(([k, t, d, ph], n) => `
+    <details class="more" ${n === 0 || st.research[k].length ? 'open' : ''}><summary>${t} <span class="cnt">· ${st.research[k].length}</span></summary><div class="in">
+      <p style="margin:0 0 6px">${d}</p>
+      ${st.research[k].length ? `<ul class="mini">${st.research[k].map((v, i) => `<li><span>${esc(v)}</span><button class="btn link" data-delres="${k}:${i}">×</button></li>`).join('')}</ul>` : ''}
+      <form class="add" data-form="res:${k}"><input class="field" name="v" placeholder="${esc(ph)}" autocomplete="off"><button class="btn">Add</button></form>
+    </div></details>`).join('')}
+  ${foot('Step away')}`;
+
+let timer = {left: 0, total: 0, h: null};
+P.incubate = st => {
+  const m = Math.floor(timer.left / 60), s = timer.left % 60;
+  const pct = timer.total ? timer.left / timer.total : 1;
+  const C = 2 * Math.PI * 66;
+  return `
+  <div class="panel-h"><div><h2>🎧 🎷 Step away</h2><p>Put on music, walk, shower. Let what you gathered sit. Come back when something pops.</p></div></div>
+  <div class="timer">
+    <div class="ring"><svg width="150" height="150"><circle cx="75" cy="75" r="66" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/>
+      <circle id="arc" cx="75" cy="75" r="66" fill="none" stroke="url(#g)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/>
+      <defs><linearGradient id="g"><stop offset="0" stop-color="#ff5a8a"/><stop offset="1" stop-color="#8b7bff"/></linearGradient></defs></svg>
+      <div class="tv" id="tv">${timer.total ? `${m}:${String(s).padStart(2, '0')}` : '—'}</div></div>
+    <div class="row" style="margin-top:12px;justify-content:center">
+      ${timer.h ? `<button class="btn" data-act="stop">Stop</button>` :
+        [5, 10, 20, 30].map(n => `<button class="btn sm" data-min="${n}">${n} min</button>`).join('')}
+    </div>
+  </div>
+  <form class="add" data-form="quick" style="margin-top:14px"><input class="field" name="v" placeholder="Something popped? Catch it here…" autocomplete="off"><button class="btn">Catch</button></form>
+  ${foot('Generate')}`;
+};
+
+P.generate = st => {
+  const targets = [st.topic || 'The whole thing', ...st.parts];
+  const tgt = `<div class="target"><span class="lbl">Apply to</span>${targets.map((t, i) => {
+      const v = i === 0 ? '' : t; const on = (st.target || '') === v;
+      return `<button class="chip ${on ? 'sel' : ''}" data-tgt="${esc(v)}">${esc(t)}</button>`; }).join('')}</div>`;
+  const seg = `<div class="seg">${[['scamper', 'SCAMPER'], ['lens', 'Tactics'], ['ws', 'The W’s']].map(([k, n]) =>
+      `<button class="${st.method === k ? 'on' : ''}" data-method="${k}">${n}</button>`).join('')}</div>`;
+  return `
+    <div class="panel-h"><div><h2>Generate</h2><p>One method, one prompt at a time. Quantity first, judge later.</p></div>
+      <div class="sp"></div><button class="btn sm" data-act="surprise" title="Random tactic">🎲 Surprise</button></div>
+    ${seg}${tgt}<div id="gen" class="fade">${G[st.method](st)}</div>`;
+};
+
+/* generate sub-views */
+const G = {};
+G.scamper = st => {
+  const L = SCAMPER.find(l => l.k === st.letter);
+  const qi = (st.idx['s' + L.k] || 0) % L.q.length;
+  const mine = st.ideas.filter(i => i.src === 'scamper:' + L.k);
+  const cells = [...mine, ...Array(Math.max(0, (mine.length < 8 ? 8 : mine.length + 1) - mine.length)).fill(null)];
+  const counts = k => st.ideas.filter(i => i.src === 'scamper:' + k).length;
+  return `
+    <div class="letters">${SCAMPER.map(l => `<button class="letter ${l.k === L.k ? 'on' : ''}" data-letter="${l.k}"><span class="k">${counts(l.k) || ''}</span><b>${l.k}</b><small>${esc(l.n.split(' ')[0])}</small></button>`).join('')}</div>
+    <div class="card">
+      <div class="meta"><span class="eyebrow">${esc(L.n)}</span><span class="sp"></span>
+        <span class="nav"><button class="btn sm" data-q="-1">‹</button><span class="faint" style="font-size:11px">${qi + 1}/${L.q.length}</span><button class="btn sm" data-q="1">›</button></span></div>
+      <p class="prompt">${fill(L.q[qi], st)}</p>
+    </div>
+    <div class="cells">${cells.map(c => `
+      <div class="cell ${c ? 'filled' : ''}">
+        <div class="lead">${esc(L.n.split(' ')[0])}…</div>
+        <textarea data-cell="${c ? c.id : ''}" placeholder="${c ? '' : '…'}">${c ? esc(c.text) : ''}</textarea>
+        ${c ? `<button class="star ${c.star ? 'on' : ''}" data-star="${c.id}" aria-label="Star">★</button>` : ''}
+      </div>`).join('')}</div>
+    <p class="faint" style="font-size:11px;margin:8px 0 0">Fill the grid like a sketch page — 8 quick ideas per letter. Sketch on paper too.</p>`;
+};
+
+G.lens = st => {
+  const L = LENSES.find(l => l.id === st.lens);
+  const i = (st.idx['l' + L.id] || 0) % L.t.length;
+  const [title, q] = L.t[i];
+  const src = 'lens:' + L.id + ':' + i;
+  const mine = st.ideas.filter(x => x.src === src);
+  return `
+    <div class="lenses">${LENSES.map(l => `<button class="pill ${l.id === L.id ? 'on' : ''}" data-lens="${l.id}">${esc(l.n)}</button>`).join('')}</div>
+    <div class="card">
+      <div class="meta"><span class="eyebrow">${esc(L.n)} · ${esc(L.d)}</span><span class="sp"></span>
+        <span class="nav"><button class="btn sm" data-t="-1">‹</button><span class="faint" style="font-size:11px">${i + 1}/${L.t.length}</span><button class="btn sm" data-t="1">›</button></span></div>
+      <h3>${esc(title)}</h3>
+      <p class="prompt">${fill(q, st)}</p>
+    </div>
+    ${answer(src, mine)}`;
+};
+
+G.ws = st => {
+  const i = (st.idx.w || 0) % WS.length;
+  const [w, q] = WS[i]; const src = 'w:' + i;
+  const mine = st.ideas.filter(x => x.src === src);
+  return `
+    <div class="lenses">${WS.map(([n], k) => `<button class="pill ${k === i ? 'on' : ''}" data-w="${k}">${n}</button>`).join('')}</div>
+    <div class="card"><div class="meta"><span class="eyebrow">The W’s</span></div><h3>${w}</h3><p class="prompt">${fill(q, st)}</p></div>
+    ${answer(src, mine)}`;
+};
+
+function answer(src, mine) {
+  return `
+    <form class="answer" data-form="ans:${src}"><textarea class="field" name="v" rows="1" placeholder="Write an idea… (Enter to add, Shift+Enter for new line)"></textarea><button class="btn pri">Add</button></form>
+    ${mine.length ? `<ul class="mini">${mine.map(m => `<li><span>${esc(m.text)}</span><button class="btn link ${m.star ? 'on' : ''}" data-star="${m.id}" style="${m.star ? 'color:#ffd166' : ''}">★</button></li>`).join('')}</ul>` : ''}`;
+}
+
+function srcLabel(src) {
+  const [a, b, c] = src.split(':');
+  if (a === 'scamper') return 'SCAMPER · ' + SCAMPER.find(l => l.k === b).n;
+  if (a === 'lens') { const L = LENSES.find(l => l.id === b); return L.n + ' · ' + L.t[+c][0]; }
+  if (a === 'w') return 'W’s · ' + WS[+b][0];
+  return 'Caught while incubating';
+}
+
+function renderPanel() {
+  const st = cur();
+  const p = $('panel');
+  p.innerHTML = `<div class="fade">${P[st.step](st)}</div>`;
+}
+function renderGen() { const g = $('gen'); if (g) g.innerHTML = G[cur().method](cur()); }
+
+/* ---------- panel events ---------- */
+$('panel').addEventListener('click', e => {
+  const st = cur(); const t = e.target.closest('button,[data-prime]'); if (!t) return;
+  const d = t.dataset;
+  if (d.act === 'next') return next();
+  if (d.act === 'studio') return $('newStudio').click();
+  if (d.prime) { st.prime[d.prime] = !st.prime[d.prime]; save(); return renderPanel(); }
+  if (d.delpart) { st.parts.splice(+d.delpart, 1); save(); return renderPanel(); }
+  if (d.delres) { const [k, i] = d.delres.split(':'); st.research[k].splice(+i, 1); save(); return renderPanel(); }
+  if (d.min) return startTimer(+d.min);
+  if (d.act === 'stop') return stopTimer();
+  if (d.method) { st.method = d.method; save(); return renderPanel(); }
+  if ('tgt' in d) { st.target = d.tgt || null; save(); return renderPanel(); }
+  if (d.letter) { st.letter = d.letter; save(); return renderGen(); }
+  if (d.q) { const k = 's' + st.letter; st.idx[k] = ((st.idx[k] || 0) + +d.q + 3) % 3; save(); return renderGen(); }
+  if (d.lens) { st.lens = d.lens; save(); return renderGen(); }
+  if (d.t) { const L = LENSES.find(l => l.id === st.lens); const k = 'l' + L.id; st.idx[k] = ((st.idx[k] || 0) + +d.t + L.t.length) % L.t.length; save(); return renderGen(); }
+  if (d.w) { st.idx.w = +d.w; save(); return renderGen(); }
+  if (d.star) { const i = st.ideas.find(x => x.id === d.star); if (i) { i.star = !i.star; save(); renderGen(); counts(); } return; }
+  if (d.act === 'surprise') {
+    if (Math.random() < .25) { st.method = 'scamper'; st.letter = SCAMPER[Math.floor(Math.random() * 7)].k; st.idx['s' + st.letter] = Math.floor(Math.random() * 3); }
+    else { const L = LENSES[Math.floor(Math.random() * LENSES.length)]; st.method = 'lens'; st.lens = L.id; st.idx['l' + L.id] = Math.floor(Math.random() * L.t.length); }
+    if (st.parts.length && Math.random() < .5) st.target = st.parts[Math.floor(Math.random() * st.parts.length)];
+    save(); return renderPanel();
+  }
+});
+
+$('panel').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, v = f.v.value.trim(), st = cur(); if (!v) return;
+  const kind = f.dataset.form;
+  if (kind === 'part') { st.parts.push(v); save(); renderPanel(); $('panel').querySelector('[data-form=part] input').focus(); return; }
+  if (kind.startsWith('res:')) { const k = kind.slice(4); st.research[k].push(v); save(); renderPanel(); $('panel').querySelector(`[data-form="${kind}"] input`).focus(); return; }
+  if (kind === 'quick') { addIdea(v, 'quick'); f.v.value = ''; toast('Caught ✓'); return; }
+  if (kind.startsWith('ans:')) { addIdea(v, kind.slice(4)); renderGen(); const ta = $('panel').querySelector(`[data-form="${kind}"] textarea`); ta && ta.focus(); }
+});
+
+$('panel').addEventListener('keydown', e => {
+  if (e.target.matches('.answer textarea') && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.target.form.requestSubmit(); }
+  if (e.target.matches('.cell textarea') && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.target.blur(); }
+});
+/* SCAMPER cells commit on blur */
+$('panel').addEventListener('focusout', e => {
+  const ta = e.target; if (!ta.matches || !ta.matches('.cell textarea')) return;
+  const st = cur(); const v = ta.value.trim(); const id = ta.dataset.cell;
+  if (id) {
+    const i = st.ideas.find(x => x.id === id);
+    if (!v) st.ideas = st.ideas.filter(x => x.id !== id); else if (i) i.text = v;
+    save(); counts();
+  } else if (v) addIdea(v, 'scamper:' + st.letter);
+  else return;
+  // re-render after focus settles, preserving focus on the next empty cell if user tabbed
+  setTimeout(() => {
+    const active = document.activeElement; const wasCell = active && active.matches && active.matches('.cell textarea');
+    const idx = wasCell ? [...$('panel').querySelectorAll('.cell textarea')].indexOf(active) : -1;
+    renderGen();
+    if (idx > -1) { const all = $('panel').querySelectorAll('.cell textarea'); all[idx] && all[idx].focus(); }
+  }, 0);
+});
+
+/* ---------- timer ---------- */
+function startTimer(min) {
+  stopTimer(true);
+  timer.total = timer.left = min * 60;
+  timer.h = setInterval(() => {
+    timer.left = Math.max(0, timer.left - 1);
+    if (cur().step === 'incubate') {
+      const tv = $('tv'), arc = $('arc');
+      if (tv) tv.textContent = `${Math.floor(timer.left / 60)}:${String(timer.left % 60).padStart(2, '0')}`;
+      if (arc) { const C = 2 * Math.PI * 66; arc.setAttribute('stroke-dashoffset', C * (1 - timer.left / timer.total)); }
+    }
+    if (!timer.left) { stopTimer(true); toast('Time — come back and catch what popped'); if (cur().step === 'incubate') renderPanel(); }
+  }, 1000);
+  renderPanel();
+}
+function stopTimer(silent) { clearInterval(timer.h); timer.h = null; if (!silent) { timer.total = 0; renderPanel(); } }
+
+/* ---------- ideas drawer ---------- */
+function counts() {
+  const n = cur().ideas.length; $('fabCt').textContent = n;
+  if ($('drawer').classList.contains('on')) renderIdeas();
+}
+function renderIdeas() {
+  const st = cur();
+  const list = st.ideas.filter(i => !S.starOnly || i.star);
+  $('filterStar').classList.toggle('on', !!S.starOnly);
+  $('ideaList').innerHTML = list.length ? list.slice().reverse().map(i => `
+    <div class="idea"><button class="st ${i.star ? 'on' : ''}" data-st="${i.id}" aria-label="Star">★</button>
+      <div class="tx">${esc(i.text)}<span class="src">${esc(srcLabel(i.src))}${i.on ? ' · on ' + esc(i.on) : ''}</span></div>
+      <button data-del="${i.id}" aria-label="Delete">×</button></div>`).join('')
+    : `<div class="empty">${S.starOnly ? 'No starred ideas yet.' : 'No ideas yet. Head to Generate.'}</div>`;
+}
+const openDrawer = () => { renderIdeas(); $('drawer').classList.add('on'); $('scrim').classList.add('on'); };
+const closeDrawer = () => { $('drawer').classList.remove('on'); $('scrim').classList.remove('on'); };
+$('fab').onclick = openDrawer; $('scrim').onclick = closeDrawer; $('closeDrawer').onclick = closeDrawer;
+$('filterStar').onclick = () => { S.starOnly = !S.starOnly; save(); renderIdeas(); };
+$('ideaList').onclick = e => {
+  const st = cur(); const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.st) { const i = st.ideas.find(x => x.id === b.dataset.st); i.star = !i.star; }
+  if (b.dataset.del) st.ideas = st.ideas.filter(x => x.id !== b.dataset.del);
+  save(); renderIdeas(); counts(); if (st.step === 'generate') renderGen();
+};
+$('copyIdeas').onclick = async () => {
+  const st = cur();
+  const md = `# ${st.topic || 'Ideas'}\n\n` + st.ideas.filter(i => !S.starOnly || i.star)
+    .map(i => `- ${i.star ? '★ ' : ''}${i.text} _(${srcLabel(i.src)})_`).join('\n');
+  try { await navigator.clipboard.writeText(md); toast('Copied as Markdown'); } catch (e) { toast('Copy failed'); }
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+/* ---------- boot ---------- */
+function renderAll() { $('topic').value = cur().topic; renderStudios(); renderSteps(); renderPanel(); counts(); }
+renderAll();
+})();
+</script>
+</body>
+</html>
