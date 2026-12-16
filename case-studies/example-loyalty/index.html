@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Example: Loyalty Launch — Alex Turney</title>
+    <link rel="shortcut icon" href="/imgBin/favicon1.ico">
+    <style>
+        * { box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: #161616;
+            color: #eeede9;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .lock {
+            width: 100%;
+            max-width: 400px;
+            padding: 32px 28px 28px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"),
+                linear-gradient(135deg, rgba(8, 8, 10, 0.9), rgba(40, 40, 48, 0.78));
+            background-size: 160px 160px, 100% 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        .eyebrow {
+            margin: 0;
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            opacity: 0.5;
+        }
+        h1 {
+            margin: 6px 0 20px;
+            font-size: 22px;
+            text-transform: uppercase;
+        }
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.35);
+            color: #eeede9;
+            font: inherit;
+            font-size: 16px;
+            outline: none;
+        }
+        input:focus { border-color: rgba(255, 255, 255, 0.5); }
+        button {
+            width: 100%;
+            margin-top: 12px;
+            padding: 12px;
+            border: 0;
+            border-radius: 10px;
+            background: #eeede9;
+            color: #000;
+            font: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        button:disabled { opacity: 0.6; cursor: wait; }
+        .msg {
+            min-height: 20px;
+            margin: 12px 0 0;
+            font-size: 13px;
+            color: #ff8a80;
+        }
+        .back {
+            display: inline-block;
+            margin-top: 8px;
+            font-size: 13px;
+            color: rgba(238, 237, 233, 0.5);
+            text-decoration: none;
+        }
+        .back:hover { color: #eeede9; }
+    </style>
+</head>
+<body>
+    <form class="lock" id="lock" autocomplete="off">
+        <p class="eyebrow">Private case study</p>
+        <h1>Example: Loyalty Launch</h1>
+        <input type="password" id="pw" placeholder="Password" aria-label="Password" autofocus>
+        <button type="submit" id="go">Unlock</button>
+        <p class="msg" id="msg" role="alert"></p>
+        <a class="back" href="/">&larr; alexturney.com</a>
+    </form>
+
+    <script id="payload" type="application/json">{"v":1,"iterations":600000,"salt":"puUmAVIdjBiUMN+Zs+mQ8Q==","iv":"64IxdHCLN942+a+E","data":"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"}</script>
+    <script>
+    // decrypts in the browser with the typed password; nothing is sent anywhere
+    (function() {
+        var payload = JSON.parse(document.getElementById("payload").textContent);
+        var form = document.getElementById("lock");
+        var msg = document.getElementById("msg");
+        var go = document.getElementById("go");
+
+        function bytes(b64) {
+            var bin = atob(b64), out = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+            return out;
+        }
+
+        form.addEventListener("submit", async function(e) {
+            e.preventDefault();
+            var pw = document.getElementById("pw").value;
+            if (!pw) return;
+            go.disabled = true;
+            go.textContent = "Unlocking…";
+            msg.textContent = "";
+            try {
+                var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+                var key = await crypto.subtle.deriveKey(
+                    { name: "PBKDF2", salt: bytes(payload.salt), iterations: payload.iterations, hash: "SHA-256" },
+                    base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+                var plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(payload.iv) }, key, bytes(payload.data));
+                var html = new TextDecoder().decode(plain);
+                document.open();
+                document.write(html);
+                document.close();
+            } catch (err) {
+                msg.textContent = "That password didn't work.";
+                go.disabled = false;
+                go.textContent = "Unlock";
+            }
+        });
+    })();
+    </script>
+</body>
+</html>

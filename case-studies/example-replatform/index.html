@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Example: Headless Replatform — Alex Turney</title>
+    <link rel="shortcut icon" href="/imgBin/favicon1.ico">
+    <style>
+        * { box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: #161616;
+            color: #eeede9;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .lock {
+            width: 100%;
+            max-width: 400px;
+            padding: 32px 28px 28px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"),
+                linear-gradient(135deg, rgba(8, 8, 10, 0.9), rgba(40, 40, 48, 0.78));
+            background-size: 160px 160px, 100% 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        .eyebrow {
+            margin: 0;
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            opacity: 0.5;
+        }
+        h1 {
+            margin: 6px 0 20px;
+            font-size: 22px;
+            text-transform: uppercase;
+        }
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.35);
+            color: #eeede9;
+            font: inherit;
+            font-size: 16px;
+            outline: none;
+        }
+        input:focus { border-color: rgba(255, 255, 255, 0.5); }
+        button {
+            width: 100%;
+            margin-top: 12px;
+            padding: 12px;
+            border: 0;
+            border-radius: 10px;
+            background: #eeede9;
+            color: #000;
+            font: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        button:disabled { opacity: 0.6; cursor: wait; }
+        .msg {
+            min-height: 20px;
+            margin: 12px 0 0;
+            font-size: 13px;
+            color: #ff8a80;
+        }
+        .back {
+            display: inline-block;
+            margin-top: 8px;
+            font-size: 13px;
+            color: rgba(238, 237, 233, 0.5);
+            text-decoration: none;
+        }
+        .back:hover { color: #eeede9; }
+    </style>
+</head>
+<body>
+    <form class="lock" id="lock" autocomplete="off">
+        <p class="eyebrow">Private case study</p>
+        <h1>Example: Headless Replatform</h1>
+        <input type="password" id="pw" placeholder="Password" aria-label="Password" autofocus>
+        <button type="submit" id="go">Unlock</button>
+        <p class="msg" id="msg" role="alert"></p>
+        <a class="back" href="/">&larr; alexturney.com</a>
+    </form>
+
+    <script id="payload" type="application/json">{"v":1,"iterations":600000,"salt":"xE9PbVQVPytlQOYPkFwjbA==","iv":"GwBsxXonVFtEFU+Q","data":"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"}</script>
+    <script>
+    // decrypts in the browser with the typed password; nothing is sent anywhere
+    (function() {
+        var payload = JSON.parse(document.getElementById("payload").textContent);
+        var form = document.getElementById("lock");
+        var msg = document.getElementById("msg");
+        var go = document.getElementById("go");
+
+        function bytes(b64) {
+            var bin = atob(b64), out = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+            return out;
+        }
+
+        form.addEventListener("submit", async function(e) {
+            e.preventDefault();
+            var pw = document.getElementById("pw").value;
+            if (!pw) return;
+            go.disabled = true;
+            go.textContent = "Unlocking…";
+            msg.textContent = "";
+            try {
+                var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+                var key = await crypto.subtle.deriveKey(
+                    { name: "PBKDF2", salt: bytes(payload.salt), iterations: payload.iterations, hash: "SHA-256" },
+                    base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+                var plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(payload.iv) }, key, bytes(payload.data));
+                var html = new TextDecoder().decode(plain);
+                document.open();
+                document.write(html);
+                document.close();
+            } catch (err) {
+                msg.textContent = "That password didn't work.";
+                go.disabled = false;
+                go.textContent = "Unlock";
+            }
+        });
+    })();
+    </script>
+</body>
+</html>

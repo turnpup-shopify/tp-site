@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{{TITLE}} — Alex Turney</title>
+    <link rel="shortcut icon" href="/imgBin/favicon1.ico">
+    <style>
+        * { box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: #161616;
+            color: #eeede9;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .lock {
+            width: 100%;
+            max-width: 400px;
+            padding: 32px 28px 28px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"),
+                linear-gradient(135deg, rgba(8, 8, 10, 0.9), rgba(40, 40, 48, 0.78));
+            background-size: 160px 160px, 100% 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        .eyebrow {
+            margin: 0;
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            opacity: 0.5;
+        }
+        h1 {
+            margin: 6px 0 20px;
+            font-size: 22px;
+            text-transform: uppercase;
+        }
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.35);
+            color: #eeede9;
+            font: inherit;
+            font-size: 16px;
+            outline: none;
+        }
+        input:focus { border-color: rgba(255, 255, 255, 0.5); }
+        button {
+            width: 100%;
+            margin-top: 12px;
+            padding: 12px;
+            border: 0;
+            border-radius: 10px;
+            background: #eeede9;
+            color: #000;
+            font: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        button:disabled { opacity: 0.6; cursor: wait; }
+        .msg {
+            min-height: 20px;
+            margin: 12px 0 0;
+            font-size: 13px;
+            color: #ff8a80;
+        }
+        .back {
+            display: inline-block;
+            margin-top: 8px;
+            font-size: 13px;
+            color: rgba(238, 237, 233, 0.5);
+            text-decoration: none;
+        }
+        .back:hover { color: #eeede9; }
+    </style>
+</head>
+<body>
+    <form class="lock" id="lock" autocomplete="off">
+        <p class="eyebrow">Private case study</p>
+        <h1>{{TITLE}}</h1>
+        <input type="password" id="pw" placeholder="Password" aria-label="Password" autofocus>
+        <button type="submit" id="go">Unlock</button>
+        <p class="msg" id="msg" role="alert"></p>
+        <a class="back" href="/">&larr; alexturney.com</a>
+    </form>
+
+    <script id="payload" type="application/json">{{PAYLOAD}}</script>
+    <script>
+    // decrypts in the browser with the typed password; nothing is sent anywhere
+    (function() {
+        var payload = JSON.parse(document.getElementById("payload").textContent);
+        var form = document.getElementById("lock");
+        var msg = document.getElementById("msg");
+        var go = document.getElementById("go");
+
+        function bytes(b64) {
+            var bin = atob(b64), out = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+            return out;
+        }
+
+        form.addEventListener("submit", async function(e) {
+            e.preventDefault();
+            var pw = document.getElementById("pw").value;
+            if (!pw) return;
+            go.disabled = true;
+            go.textContent = "Unlocking…";
+            msg.textContent = "";
+            try {
+                var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+                var key = await crypto.subtle.deriveKey(
+                    { name: "PBKDF2", salt: bytes(payload.salt), iterations: payload.iterations, hash: "SHA-256" },
+                    base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+                var plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(payload.iv) }, key, bytes(payload.data));
+                var html = new TextDecoder().decode(plain);
+                document.open();
+                document.write(html);
+                document.close();
+            } catch (err) {
+                msg.textContent = "That password didn't work.";
+                go.disabled = false;
+                go.textContent = "Unlock";
+            }
+        });
+    })();
+    </script>
+</body>
+</html>
