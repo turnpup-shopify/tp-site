@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mood</title>
+<meta name="robots" content="noindex">
+<link rel="shortcut icon" href="/favicon.ico">
+<style>
+:root{
+  --bg:#050506;
+  --glass:rgba(255,255,255,.035);
+  --glass-2:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.085);
+  --line-2:rgba(255,255,255,.18);
+  --ink:#eceef2;
+  --ink-2:rgba(236,238,242,.66);
+  --ink-3:rgba(236,238,242,.42);
+  --accent:#ff5a8a;
+  --gap:8px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{
+  font:400 13px/1.5 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* sticky bar */
+.bar{
+  position:sticky;top:0;z-index:5;padding:12px 16px 10px;
+  background:rgba(5,5,6,.72);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);
+  border-bottom:1px solid var(--line);
+}
+.top{display:flex;align-items:center;gap:10px;max-width:1600px;margin:0 auto}
+.brand{font-weight:600;font-size:15px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:7px}
+.brand b{color:var(--accent);font-size:18px;font-weight:700}
+.brand small{font-size:11px;color:var(--ink-3);font-weight:400}
+.sp{flex:1}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--glass)}
+.seg button{border:0;background:none;border-radius:999px;padding:4px 10px;font-size:11.5px;color:var(--ink-2)}
+.seg button.on{background:rgba(255,255,255,.92);color:#0b0c10}
+
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:1600px;margin:10px auto 0;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.pill{
+  border:1px solid var(--line);background:var(--glass);border-radius:999px;padding:5px 11px;
+  font-size:12px;line-height:1.2;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.pill:hover{background:var(--glass-2);border-color:var(--line-2)}
+.pill.on{background:rgba(255,255,255,.92);color:#0b0c10;border-color:transparent}
+.pill .ct{font-size:10px;color:var(--ink-3)}
+.pill.on .ct{color:rgba(11,12,16,.5)}
+
+/* masonry */
+.grid{display:flex;gap:var(--gap);padding:var(--gap) 16px 0;max-width:1600px;margin:0 auto;align-items:flex-start}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--gap)}
+.tile{
+  position:relative;display:block;width:100%;padding:0;border:0;border-radius:10px;overflow:hidden;
+  background:var(--glass);
+}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s ease,transform .5s ease}
+.tile img.in{opacity:1}
+.tile:hover img{transform:scale(1.025)}
+
+.state{max-width:520px;margin:80px auto;padding:0 16px;text-align:center;color:var(--ink-2)}
+.state h2{font-size:15px;color:var(--ink);margin:0 0 6px;font-weight:600}
+.state code{background:var(--glass-2);border-radius:5px;padding:1px 5px;font-size:12px}
+#sentinel{height:1px}
+.end{text-align:center;color:var(--ink-3);font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:40px 0 60px}
+
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:20;background:rgba(5,5,6,.94);display:none;flex-direction:column}
+.lb.open{display:flex}
+.lb-top{display:flex;align-items:center;gap:8px;padding:12px 16px}
+.lb-top .tags{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.lb-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 16px 16px;position:relative}
+.lb-stage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:var(--glass);font-size:18px}
+.nav:hover{background:var(--glass-2)}
+.nav.prev{left:16px}.nav.next{right:16px}
+@media (max-width:640px){.nav{display:none}.brand small{display:none}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="top">
+    <div class="brand"><b>✺</b> Mood <small id="count"></small></div>
+    <div class="sp"></div>
+    <div class="seg" id="looks"></div>
+    <div class="seg" id="order"></div>
+  </div>
+  <div class="chips" id="chips"></div>
+</header>
+
+<main>
+  <div class="grid" id="grid"></div>
+  <div id="sentinel"></div>
+  <div id="msg"></div>
+</main>
+
+<div class="lb" id="lb">
+  <div class="lb-top">
+    <div class="tags" id="lb-tags"></div>
+    <div class="sp"></div>
+    <a class="pill" id="lb-open" target="_blank" rel="noopener">Original ↗</a>
+    <button class="pill" id="lb-close" aria-label="Close">✕</button>
+  </div>
+  <div class="lb-stage">
+    <button class="nav prev" id="lb-prev" aria-label="Previous">‹</button>
+    <img id="lb-img" alt="">
+    <button class="nav next" id="lb-next" aria-label="Next">›</button>
+  </div>
+</div>
+
+<script>
+// Everything shown here must carry BASE_TAG in Cloudinary. The filter chips are
+// extra tags on those same images. Cloudinary's list endpoint (Settings → Security →
+// uncheck "Resource list") returns one JSON file per tag, so each chip is one fetch.
+// ?cloud=demo&base=sample overrides these for testing against another account.
+const CONFIG = {
+  cloudName: "YOUR_CLOUD_NAME",
+  baseTag: "mood",
+  tags: ["color", "type", "space", "texture", "light", "people", "objects"],
+  batch: 24
+};
+
+// Cloudinary effects applied on the fly to every image URL
+const LOOKS = {
+  original: { label: "Original", fx: "" },
+  mono:     { label: "Mono",     fx: "e_grayscale" },
+  warm:     { label: "Warm",     fx: "e_sepia:45" },
+  duo:      { label: "Duo",      fx: "e_grayscale/e_tint:85:0b0c2a:ff5a8a" }
+};
+const ORDERS = { shuffle: "Shuffle", new: "Newest" };
+
+const params = new URLSearchParams(location.search);
+const CLOUD = params.get("cloud") || CONFIG.cloudName;
+const BASE = params.get("base") || CONFIG.baseTag;
+
+const state = {
+  active: new Set((params.get("tags") || "").split(",").filter(Boolean)),
+  look: LOOKS[params.get("look")] ? params.get("look") : "original",
+  order: ORDERS[params.get("order")] ? params.get("order") : "shuffle",
+  lists: {},      // tag -> Map(public_id -> resource), or null if that tag failed
+  items: [],      // current filtered + ordered list
+  shown: 0,       // how many of items have been placed (can exceed items.length in endless loop)
+  cols: [],
+  colH: [],
+  lbIndex: -1
+};
+
+const $ = (id) => document.getElementById(id);
+const grid = $("grid"), msg = $("msg");
+
+function el(tag, attrs = {}, text) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+function imgUrl(r, w) {
+  const fx = LOOKS[state.look].fx;
+  const t = [fx, `c_limit,w_${w},f_auto,q_auto`].filter(Boolean).join("/");
+  const id = r.public_id.split("/").map(encodeURIComponent).join("/");
+  return `https://res.cloudinary.com/${CLOUD}/image/upload/${t}/v${r.version}/${id}.${r.format}`;
+}
+
+async function fetchList(tag) {
+  const res = await fetch(`https://res.cloudinary.com/${CLOUD}/image/list/${encodeURIComponent(tag)}.json`);
+  if (res.status === 404) return new Map();   // no images carry this tag yet
+  if (!res.ok) { const e = new Error(res.status); e.status = res.status; throw e; }
+  const { resources } = await res.json();
+  return new Map(resources.map((r) => [r.public_id, r]));
+}
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function syncUrl() {
+  const p = new URLSearchParams();
+  if (params.get("cloud")) p.set("cloud", CLOUD);
+  if (params.get("base")) p.set("base", BASE);
+  if (state.active.size) p.set("tags", [...state.active].join(","));
+  if (state.look !== "original") p.set("look", state.look);
+  if (state.order !== "shuffle") p.set("order", state.order);
+  const qs = p.toString();
+  history.replaceState(null, "", qs ? `?${qs}` : location.pathname);
+}
+
+/* ---------- controls ---------- */
+
+function renderSeg(host, options, current, onPick) {
+  host.textContent = "";
+  for (const [key, label] of Object.entries(options)) {
+    const b = el("button", { type: "button" }, typeof label === "string" ? label : label.label);
+    if (key === current) b.className = "on";
+    b.onclick = () => onPick(key);
+    host.appendChild(b);
+  }
+}
+
+function renderControls() {
+  renderSeg($("looks"), LOOKS, state.look, (k) => { state.look = k; rebuild(false); });
+  renderSeg($("order"), ORDERS, state.order, (k) => { state.order = k; rebuild(true); });
+
+  const chips = $("chips");
+  chips.textContent = "";
+  const all = el("button", { type: "button", class: "pill" + (state.active.size ? "" : " on") }, "All");
+  all.onclick = () => { state.active.clear(); rebuild(true); };
+  chips.appendChild(all);
+
+  for (const tag of CONFIG.tags) {
+    const list = state.lists[tag];
+    const n = list ? [...list.keys()].filter((id) => state.lists[BASE].has(id)).length : 0;
+    if (!n && !state.active.has(tag)) continue;   // hide tags with nothing in them
+    const b = el("button", { type: "button", class: "pill" + (state.active.has(tag) ? " on" : "") }, tag);
+    b.appendChild(el("span", { class: "ct" }, String(n)));
+    b.onclick = () => {
+      state.active.has(tag) ? state.active.delete(tag) : state.active.add(tag);
+      rebuild(true);
+    };
+    chips.appendChild(b);
+  }
+}
+
+/* ---------- grid ---------- */
+
+function colCount() {
+  const w = window.innerWidth;
+  return w < 520 ? 2 : w < 900 ? 3 : w < 1300 ? 4 : 5;
+}
+
+function setupCols() {
+  grid.textContent = "";
+  state.cols = [];
+  state.colH = [];
+  for (let i = 0; i < colCount(); i++) {
+    const c = el("div", { class: "col" });
+    grid.appendChild(c);
+    state.cols.push(c);
+    state.colH.push(0);
+  }
+}
+
+function tileWidth() {
+  return Math.min(1000, Math.ceil((grid.clientWidth / state.cols.length) * (window.devicePixelRatio || 1) / 100) * 100);
+}
+
+function placeTile(r, index) {
+  const ratio = r.height / r.width || 1;
+  const i = state.colH.indexOf(Math.min(...state.colH));
+  state.colH[i] += ratio;
+
+  const tile = el("button", { type: "button", class: "tile", "aria-label": "Open image" });
+  tile.style.paddingTop = `${ratio * 100}%`;
+  const img = el("img", { alt: "", loading: "lazy", decoding: "async", src: imgUrl(r, tileWidth()) });
+  img.onload = () => img.classList.add("in");
+  tile.appendChild(img);
+  tile.onclick = () => openLightbox(index);
+  state.cols[i].appendChild(tile);
+}
+
+function loadMore() {
+  const n = state.items.length;
+  if (!n) return;
+  // Shuffle mode loops forever once the set is big enough to not feel repetitive
+  const endless = state.order === "shuffle" && n >= 12;
+  const stop = endless ? state.shown + CONFIG.batch : Math.min(n, state.shown + CONFIG.batch);
+  for (; state.shown < stop; state.shown++) {
+    const idx = state.shown % n;
+    if (idx === 0 && state.shown > 0) shuffle(state.items);
+    placeTile(state.items[idx], idx);
+  }
+  msg.textContent = "";
+  if (!endless && state.shown >= n) msg.appendChild(el("div", { class: "end" }, "That’s everything"));
+}
+
+function filtered() {
+  let ids = [...state.lists[BASE].keys()];
+  for (const tag of state.active) {
+    const list = state.lists[tag];
+    ids = list ? ids.filter((id) => list.has(id)) : [];
+  }
+  return ids.map((id) => state.lists[BASE].get(id));
+}
+
+function rebuild(reorder) {
+  syncUrl();
+  renderControls();
+  if (reorder || !state.items.length) {
+    const items = filtered();
+    state.items = state.order === "new"
+      ? items.sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+      : shuffle(items);
+  }
+  const keep = reorder ? 0 : state.shown;
+  state.shown = 0;
+  setupCols();
+  $("count").textContent = `${state.items.length} image${state.items.length === 1 ? "" : "s"}`;
+
+  if (!state.items.length) {
+    showState("Nothing here", "No images have all of the selected tags.");
+    return;
+  }
+  // Re-place what was already on screen (look/resize changes), then keep scrolling
+  const target = Math.max(keep, CONFIG.batch);
+  let before;
+  do { before = state.shown; loadMore(); } while (state.shown < target && state.shown > before);
+  if (!reorder) return;
+  window.scrollTo({ top: 0 });
+}
+
+function showState(title, body) {
+  msg.textContent = "";
+  const box = el("div", { class: "state" });
+  box.appendChild(el("h2", {}, title));
+  const p = el("p");
+  p.innerHTML = body;   // only ever called with static strings below
+  box.appendChild(p);
+  msg.appendChild(box);
+}
+
+new IntersectionObserver((entries) => {
+  if (entries[0].isIntersecting && state.items.length) loadMore();
+}, { rootMargin: "1200px 0px" }).observe($("sentinel"));
+
+let lastCols = colCount();
+window.addEventListener("resize", () => {
+  if (colCount() !== lastCols && state.items.length) { lastCols = colCount(); rebuild(false); }
+});
+
+/* ---------- lightbox ---------- */
+
+function openLightbox(i) {
+  state.lbIndex = i;
+  const r = state.items[i];
+  $("lb-img").src = imgUrl(r, 2000);
+  $("lb-open").href = `https://res.cloudinary.com/${CLOUD}/image/upload/v${r.version}/${r.public_id.split("/").map(encodeURIComponent).join("/")}.${r.format}`;
+
+  // We only know an image's tags from which lists it appears in
+  const tags = $("lb-tags");
+  tags.textContent = "";
+  for (const tag of CONFIG.tags) {
+    if (!state.lists[tag]?.has(r.public_id)) continue;
+    const b = el("button", { type: "button", class: "pill" }, tag);
+    b.onclick = () => { closeLightbox(); state.active = new Set([tag]); rebuild(true); };
+    tags.appendChild(b);
+  }
+  $("lb").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function closeLightbox() {
+  $("lb").classList.remove("open");
+  $("lb-img").removeAttribute("src");
+  document.body.style.overflow = "";
+  state.lbIndex = -1;
+}
+
+function stepLightbox(d) {
+  const n = state.items.length;
+  openLightbox((state.lbIndex + d + n) % n);
+}
+
+$("lb-close").onclick = closeLightbox;
+$("lb-prev").onclick = () => stepLightbox(-1);
+$("lb-next").onclick = () => stepLightbox(1);
+$("lb").addEventListener("click", (e) => { if (e.target.classList.contains("lb-stage")) closeLightbox(); });
+document.addEventListener("keydown", (e) => {
+  if (state.lbIndex < 0) return;
+  if (e.key === "Escape") closeLightbox();
+  if (e.key === "ArrowLeft") stepLightbox(-1);
+  if (e.key === "ArrowRight") stepLightbox(1);
+});
+
+/* ---------- boot ---------- */
+
+async function boot() {
+  if (CLOUD === "YOUR_CLOUD_NAME") {
+    showState("Almost there", "Set <code>cloudName</code> in <code>mood/index.html</code>, or try <code>?cloud=demo&amp;base=sample</code>.");
+    return;
+  }
+  try {
+    state.lists[BASE] = await fetchList(BASE);
+  } catch (err) {
+    showState(
+      err.status === 401 ? "Resource list is locked" : "Couldn’t load images",
+      err.status === 401
+        ? "In Cloudinary, go to Settings → Security → Restricted image types and uncheck <code>Resource list</code>."
+        : "Check the cloud name and try again."
+    );
+    return;
+  }
+  if (!state.lists[BASE].size) {
+    showState("No images yet", `Tag images <code>${BASE.replace(/[<>&]/g, "")}</code> in Cloudinary and they’ll show up here within a minute.`);
+    return;
+  }
+  // Tag lists load in parallel; a failed tag just disappears from the chips
+  await Promise.all(CONFIG.tags.map(async (t) => {
+    try { state.lists[t] = await fetchList(t); } catch { state.lists[t] = null; }
+  }));
+  rebuild(true);
+}
+
+renderControls();
+boot();
+</script>
+</body>
+</html>
