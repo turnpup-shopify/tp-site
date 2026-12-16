@@ -70,6 +70,17 @@
             cursor: pointer;
         }
         button:disabled { opacity: 0.6; cursor: wait; }
+        .remember {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            font-size: 13px;
+            opacity: 0.7;
+            cursor: pointer;
+        }
+        .remember input { width: auto; margin: 0; accent-color: #eeede9; }
+        body.checking .lock { visibility: hidden; }
         .msg {
             min-height: 20px;
             margin: 12px 0 0;
@@ -86,11 +97,12 @@
         .back:hover { color: #eeede9; }
     </style>
 </head>
-<body>
+<body class="checking">
     <form class="lock" id="lock" autocomplete="off">
         <p class="eyebrow">Private case study</p>
         <h1>{{TITLE}}</h1>
         <input type="password" id="pw" placeholder="Password" aria-label="Password" autofocus>
+        <label class="remember"><input type="checkbox" id="remember" checked> Remember on this device</label>
         <button type="submit" id="go">Unlock</button>
         <p class="msg" id="msg" role="alert"></p>
         <a class="back" href="/">&larr; alexturney.com</a>
@@ -98,12 +110,38 @@
 
     <script id="payload" type="application/json">{{PAYLOAD}}</script>
     <script>
-    // decrypts in the browser with the typed password; nothing is sent anywhere
+    // decrypts in the browser with the typed password; nothing is sent anywhere.
+    // "Remember" keeps the derived key in this browser's IndexedDB as a
+    // non-extractable CryptoKey: scripts can use it but can't read it out.
     (function() {
         var payload = JSON.parse(document.getElementById("payload").textContent);
         var form = document.getElementById("lock");
         var msg = document.getElementById("msg");
         var go = document.getElementById("go");
+        // tied to this page and this build, so a re-lock invalidates old saved keys
+        var KEY_ID = location.pathname.replace(/\/?$/, "/") + "|" + payload.salt;
+
+        function db() {
+            return new Promise(function(resolve, reject) {
+                var req = indexedDB.open("case-study-keys", 1);
+                req.onupgradeneeded = function() { req.result.createObjectStore("keys"); };
+                req.onsuccess = function() { resolve(req.result); };
+                req.onerror = function() { reject(req.error); };
+            });
+        }
+        function store(mode, fn) {
+            return db().then(function(d) {
+                return new Promise(function(resolve, reject) {
+                    var tx = d.transaction("keys", mode);
+                    var req = fn(tx.objectStore("keys"));
+                    tx.oncomplete = function() { resolve(req.result); };
+                    tx.onerror = function() { reject(tx.error); };
+                });
+            });
+        }
+        var saveKey = function(key) { return store("readwrite", function(s) { return s.put(key, KEY_ID); }); };
+        var loadKey = function() { return store("readonly", function(s) { return s.get(KEY_ID); }); };
+        var forgetKey = function() { return store("readwrite", function(s) { return s.delete(KEY_ID); }); };
 
         function bytes(b64) {
             var bin = atob(b64), out = new Uint8Array(bin.length);
@@ -123,17 +161,52 @@
                 var key = await crypto.subtle.deriveKey(
                     { name: "PBKDF2", salt: bytes(payload.salt), iterations: payload.iterations, hash: "SHA-256" },
                     base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-                var plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(payload.iv) }, key, bytes(payload.data));
-                var html = new TextDecoder().decode(plain);
-                document.open();
-                document.write(html);
-                document.close();
+                var html = await decrypt(key);
+                if (document.getElementById("remember").checked) {
+                    try { await saveKey(key); } catch (e) { /* private browsing: just don't remember */ }
+                }
+                render(html);
             } catch (err) {
                 msg.textContent = "That password didn't work.";
                 go.disabled = false;
                 go.textContent = "Unlock";
             }
         });
+
+        // throws if the key is wrong
+        async function decrypt(key) {
+            var plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(payload.iv) }, key, bytes(payload.data));
+            return new TextDecoder().decode(plain);
+        }
+
+        // replaces this page with the case study
+        function render(html) {
+            // a Lock button that forgets this device's key
+            var lockUi =
+                '<button id="cs-lock" style="position:fixed;right:16px;bottom:16px;z-index:2147483647;padding:8px 16px;' +
+                'border:1px solid rgba(255,255,255,.25);border-radius:999px;background:rgba(10,10,12,.75);color:#eeede9;' +
+                'font:13px Helvetica Neue,Helvetica,Arial,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)">Lock</button>' +
+                '<script>document.getElementById("cs-lock").onclick=function(){var r=indexedDB.open("case-study-keys",1);' +
+                'r.onsuccess=function(){var tx=r.result.transaction("keys","readwrite");tx.objectStore("keys").delete(' +
+                JSON.stringify(KEY_ID) + ');tx.oncomplete=function(){location.reload();};};r.onerror=function(){location.reload();};};<\/script>';
+            html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, lockUi + "</body>") : html + lockUi;
+            document.open();
+            document.write(html);
+            document.close();
+        }
+
+        // remembered on this device? open straight away
+        (async function() {
+            try {
+                var saved = await loadKey();
+                if (saved) {
+                    try { render(await decrypt(saved)); return; }
+                    catch (e) { await forgetKey(); }
+                }
+            } catch (e) { /* storage unavailable */ }
+            document.body.classList.remove("checking");
+            document.getElementById("pw").focus();
+        })();
     })();
     </script>
 </body>
