@@ -38,7 +38,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div>
     <a href="../../#photography" style="font-size:14px;position:absolute;left:20px;top:40px;">back</a>
     <p class="desc" id="set" style="margin:25px auto 15px;font-size:24px;font-weight:400;line-height:40px;text-align:center;">
-      <?php echo $_GET["set"]?>
+
     </p>
   </div>
   <div style="clear:both"></div>
@@ -193,7 +193,10 @@ var default_urls = [
   "https://c7.staticflickr.com/9/8742/28874732446_2203da99d8_k.jpg"
 ]
 
-var set =  $.trim($('#set').html())
+// which set to show comes from ?set= in the URL
+var SET_LABELS = { nature: "Nature", surf: "Surf", iceland: "Iceland", newyork: "New York", concerts: "Concerts", people: "People" };
+var set = new URLSearchParams(window.location.search).get("set") || "";
+if (SET_LABELS[set]) { document.getElementById("set").textContent = SET_LABELS[set]; }
 var photos = []
 if (set == 'nature') {
   $('#default').hide();
