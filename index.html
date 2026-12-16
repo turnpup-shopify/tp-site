@@ -478,6 +478,19 @@
         .topContainer .set:hover img {
             opacity: 1;
         }
+        /* one-sentence lead-in under the hover caption; desktop only */
+        .tileBlurb {
+            display: none;
+            max-width: 85%;
+            margin-top: 10px;
+            font-size: 14px;
+            line-height: 1.4;
+            opacity: 0.85;
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+        }
+        @media (hover: hover) and (min-width: 768px) {
+            .tileBlurb { display: block; }
+        }
         .infoBtn {
             position: absolute;
             top: 10px;
@@ -804,6 +817,7 @@
     var TILE_INFO = {
         "fd-bundle": {
             title: "Bundle Builder",
+            blurb: "A personalized bundle builder that turns one product into a family subscription.",
             role: "First Day · VP of Digital Product / E-commerce",
             points: [
                 "A major win: a personalized bundle builder where families build one box across ages and needs.",
@@ -812,6 +826,7 @@
         },
         "fd-redesign": {
             title: "Website Redesign",
+            blurb: "A full redesign of firstday.com for families from toddlers to teens.",
             role: "First Day · VP of Digital Product / E-commerce",
             points: [
                 "Led the redesign of firstday.com for a subscription supplement brand serving families from toddlers to teens."
@@ -819,6 +834,7 @@
         },
         "fd-cro": {
             title: "CRO Engine",
+            blurb: "The testing engine behind First Day's growth from 8 to 9 figures.",
             role: "First Day · VP of Digital Product / E-commerce",
             points: [
                 "Built the conversion rate optimization engine that let the e-commerce channel fuel growth for the whole business.",
@@ -828,8 +844,10 @@
         },
         "https://iliabeauty.com": {
             title: "ILIA Beauty",
+            blurb: "Moved ILIA from headless to a native stack: 70+ apps, 3 stores into 1.",
             role: "Senior Director, Digital Product / E-commerce · 2024–2025 · Los Angeles",
             points: [
+                "Successfully replatformed from a headless technology stack to a native stack to improve our GTM speed, reduce operating costs, and become more agile in serving our customers (70+ apps migrated, millions of orders, 3 stores consolidated into 1 global store).",
                 "Owned P&L, forecasting, and budget for the DTC channel as we scaled into new geographies.",
                 "Ran the roadmap for our headless site: 3 straight quarters of double-digit YoY growth in revenue and EBITDA.",
                 "Grew through welcome offer testing, in-house A/B testing, loyalty, and ad spend optimization."
@@ -837,6 +855,7 @@
         },
         "https://iliabeauty.com/products/5c-pine": {
             title: "55K Waitlist",
+            blurb: "A 55K-person waitlist and a shade quiz that fed retention.",
             role: "ILIA Beauty · Complexion Stick launch",
             points: [
                 "Built a 55K-person waitlist ahead of launch.",
@@ -846,6 +865,7 @@
         },
         "https://wolfandshepherd.com": {
             title: "Wolf & Shepherd",
+            blurb: "Built the e-commerce team from scratch and grew retention revenue 58%.",
             role: "Director, Digital Product / E-commerce · Los Angeles",
             points: [
                 "Built the e-commerce team from scratch: marketing, retention, ops, merchandising, data, and UX.",
@@ -855,6 +875,7 @@
         },
         "https://www.nike.com/nrc-app": {
             title: "Nike Run Club",
+            blurb: "Growth product for 4.5M weekly Nike Run Club users.",
             role: "Senior Growth Product Manager · Fitness Apps (NRC, NTC) · Portland",
             points: [
                 "Owned the roadmap for 4.5M weekly active users.",
@@ -864,6 +885,7 @@
         },
         "https://hypebeast.com/2018/7/nike-in-store-retail-shopping-app-video": {
             title: "Nike App",
+            blurb: "In-store shopping in the Nike App, driving $40M+ in revenue.",
             role: "Product Manager · Commerce · Portland",
             points: [
                 "Built omni-channel experiences that drove 600K+ app downloads and $40M+ in revenue.",
@@ -872,6 +894,7 @@
         },
         "https://www.engadget.com/2019/08/09/nike-foot-locker-community-store-nikeplus-app-shoecase/": {
             title: "Nike Retail",
+            blurb: "A global point-of-sale redesign that saved Nike $6M a year.",
             role: "Product Manager · Commerce · Portland",
             points: [
                 "Redesigned the UX and UI of Nike's point-of-sale system and rolled it out globally, cutting labor costs by $6M a year.",
@@ -880,6 +903,7 @@
         },
         "https://hapnyhome.com": {
             title: "Hapny Home",
+            blurb: "Helped grow the business from inception on its way to 7 figures.",
             role: "Photo · Web · Marketing · Design · Events",
             points: [
                 "Helped grow the business from inception on its way to 7 figures.",
@@ -888,6 +912,7 @@
         },
         "https://fulfoods.com": {
             title: "Ful Foods",
+            blurb: "Kept the site premium as the business grew.",
             role: "Digital engineering",
             points: [
                 "Stepped in over the course of several years to keep the website looking premium and evolving as the business grew."
@@ -895,6 +920,7 @@
         },
         "leisure": {
             title: "Leisure Hydration",
+            blurb: "The launch website for a functional hydration brand, with a Web3 NFT drop.",
             role: "Brand Launch Website",
             points: [
                 "Built the initial ecommerce site for Leisure, a functional hydration drink with natural electrolytes and vitamins.",
@@ -904,6 +930,7 @@
         },
         "https://www.milkbarstore.com/": {
             title: "Milk Bar",
+            blurb: "Led Milk Bar's e-commerce to its first EBITDA-positive quarter.",
             role: "Director, Digital Product / E-commerce · 2021–2022 · New York",
             points: [
                 "Led e-commerce to its first-ever EBITDA-positive quarter through marketing, shipping, and packaging optimization.",
@@ -913,6 +940,7 @@
         },
         "https://www.milkbarstore.com/holidaylab": {
             title: "Weekly Dessert Drops",
+            blurb: "Weekly limited-edition dessert drops with 360M+ impressions.",
             role: "Milk Bar · Program strategy & execution",
             points: [
                 "Pitched and launched Milk Bar's first online, limited-release dessert program.",
@@ -921,6 +949,7 @@
         },
         "https://www.milkbarstore.com/loyalty": {
             title: "Milk Bar Membership",
+            blurb: "An omni-channel loyalty program that lifted engagement 172%.",
             role: "Milk Bar · Loyalty program",
             points: [
                 "Pitched and launched Milk Bar's omni-channel loyalty program.",
@@ -957,6 +986,13 @@
             var link = set.querySelector("a[href]");
             var info = TILE_INFO[set.dataset.info || (link && link.getAttribute("href"))];
             if (!info) return;
+            var caption = set.querySelector(".alt p");
+            if (info.blurb && caption) {
+                var lead = document.createElement("span");
+                lead.className = "tileBlurb";
+                lead.textContent = info.blurb;
+                caption.appendChild(lead);
+            }
             var btn = document.createElement("button");
             btn.className = "infoBtn";
             btn.setAttribute("aria-label", "More about " + info.title);
