@@ -143,7 +143,7 @@
                         <div class="overlay">
                             <a href="https://iliabeauty.com">
                             <div class="alt">
-                                <p><b>GLOBAL REPLATFORM</b>ILIA BEAUTY</p>
+                                <p><b>GLOBAL REPLATFORM &amp; REDESIGN</b>ILIA BEAUTY</p>
                             </div>
                             </a>
                         </div>
@@ -597,6 +597,20 @@
             margin: 0;
             padding-left: 18px;
         }
+        #infoModal li ul {
+            margin-top: 8px;
+            padding-left: 18px;
+            list-style: circle;
+        }
+        #infoModal li li {
+            margin-bottom: 6px;
+            font-size: 14px;
+            opacity: 0.85;
+        }
+        #infoModal li a {
+            color: #fff;
+            text-underline-offset: 3px;
+        }
         #infoModal .infoCredit {
             margin: 14px 0 0;
             font-size: 12px;
@@ -856,10 +870,18 @@
         },
         "https://iliabeauty.com": {
             title: "ILIA Beauty",
-            blurb: "Moved ILIA from headless to a native stack: 70+ apps, 3 stores into 1.",
+            blurb: "Moved ILIA from headless to native and redesigned the site: 70+ apps, 3 stores into 1.",
             role: "Senior Director, Digital Product / E-commerce · 2024–2025 · Los Angeles",
             points: [
                 "Successfully replatformed from a headless technology stack to a native stack to improve our GTM speed, reduce operating costs, and become more agile in serving our customers (70+ apps migrated, millions of orders, 3 stores consolidated into 1 global store).",
+                {
+                    text: "Redesigned the site experience along the way, including shoppable UGC video:",
+                    sub: [
+                        "Rolled out Videowise to turn creator and community content into shoppable video across product pages and the homepage, instead of letting it live and die on social.",
+                        "A 50/50 test of the video widget under Add to Cart lifted revenue per session 6.61%, conversion 3.07%, and AOV 3.38%.",
+                        { text: "Read the Videowise case study", href: "https://videowise.com/customer-stories/ilia-beauty-shoppable-video" }
+                    ]
+                },
                 "Owned P&L, forecasting, and budget for the DTC channel as we scaled into new geographies.",
                 "Ran the site roadmap: 3 straight quarters of double-digit YoY growth in revenue and EBITDA.",
                 "Grew through welcome offer testing, in-house A/B testing, loyalty, and ad spend optimization."
@@ -990,11 +1012,31 @@
             modal.querySelector(".infoRole").textContent = info.role;
             var list = modal.querySelector("ul");
             list.innerHTML = "";
-            info.points.forEach(function(point) {
+            // a point is text, or { text, sub: [...] } for indented sub-bullets;
+            // any item can be { text, href } to make it a link
+            function item(point) {
+                // normalize first: strings have a built-in .sub() method that would look like sub-bullets
+                if (typeof point === "string") point = { text: point };
                 var li = document.createElement("li");
-                li.textContent = point;
-                list.appendChild(li);
-            });
+                var text = point.text;
+                if (point.href) {
+                    var a = document.createElement("a");
+                    a.href = point.href;
+                    a.target = "_blank";
+                    a.rel = "noopener";
+                    a.textContent = text + " \u2192";
+                    li.appendChild(a);
+                } else {
+                    li.appendChild(document.createTextNode(text));
+                }
+                if (point.sub) {
+                    var ul = document.createElement("ul");
+                    point.sub.forEach(function(subPoint) { ul.appendChild(item(subPoint)); });
+                    li.appendChild(ul);
+                }
+                return li;
+            }
+            info.points.forEach(function(point) { list.appendChild(item(point)); });
             var credit = modal.querySelector(".infoCredit");
             credit.textContent = info.credit || "";
             credit.style.display = info.credit ? "" : "none";
