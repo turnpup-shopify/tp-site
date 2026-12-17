@@ -477,6 +477,22 @@
         #filterContainer:not(.hp_open):hover {
             scale: 1.08;
         }
+        /* closed: icon sits dead centre of the blob */
+        #filterContainer:not(.hp_open) {
+            padding: 0;
+        }
+        #filterContainer:not(.hp_open) #menu_container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 72px;
+            height: 72px;
+            padding: 0;
+        }
+        #filterContainer:not(.hp_open) #menu_container a {
+            display: block;
+            line-height: 1;
+        }
         #filterContainer.hp_open {
             width: 250px;
             height: 330px;
