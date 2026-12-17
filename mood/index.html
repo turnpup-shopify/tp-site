@@ -176,7 +176,7 @@ const CONFIG = {
   cloudName: "csu3pm6x",
   uploadPreset: "mood_uploads_7k2q",   // unsigned preset; give it the base tag + a folder in Cloudinary
   maxBytes: 10 * 1024 * 1024,
-  tagApi: "",   // URL of the Cloudflare Worker in mood/tag-worker.js; enables tag editing with ?edit
+  tagApi: "https://mood-tags.turnee5.workers.dev",   // URL of the Cloudflare Worker in mood/tag-worker.js; enables tag editing with ?edit
   baseTag: "mood",
   tags: ["color", "type", "space", "texture", "light", "people", "objects"],
   batch: 24
