@@ -176,6 +176,7 @@ const CONFIG = {
   cloudName: "csu3pm6x",
   uploadPreset: "mood_uploads_7k2q",   // unsigned preset; give it the base tag + a folder in Cloudinary
   maxBytes: 10 * 1024 * 1024,
+  tagApi: "",   // URL of the Cloudflare Worker in mood/tag-worker.js; enables tag editing with ?edit
   baseTag: "mood",
   tags: ["color", "type", "space", "texture", "light", "people", "objects"],
   batch: 24
@@ -194,6 +195,7 @@ const params = new URLSearchParams(location.search);
 const CLOUD = params.get("cloud") || CONFIG.cloudName;
 const PRESET = params.get("preset") || CONFIG.uploadPreset;
 const BASE = params.get("base") || CONFIG.baseTag;
+const EDIT = params.has("edit") && !!CONFIG.tagApi;
 
 const state = {
   active: new Set((params.get("tags") || "").split(",").filter(Boolean)),
@@ -245,10 +247,11 @@ function syncUrl() {
   if (params.get("cloud")) p.set("cloud", CLOUD);
   if (params.get("base")) p.set("base", BASE);
   if (params.get("preset")) p.set("preset", PRESET);
+  if (params.has("edit")) p.set("edit", "");
   if (state.active.size) p.set("tags", [...state.active].join(","));
   if (state.look !== "original") p.set("look", state.look);
   if (state.order !== "shuffle") p.set("order", state.order);
-  const qs = p.toString();
+  const qs = p.toString().replace(/edit=(&|$)/, "edit$1");
   history.replaceState(null, "", qs ? `?${qs}` : location.pathname);
 }
 
@@ -402,17 +405,60 @@ function openLightbox(i) {
   $("lb-img").src = imgUrl(r, 2000);
   $("lb-open").href = `https://res.cloudinary.com/${CLOUD}/image/upload/v${r.version}/${r.public_id.split("/").map(encodeURIComponent).join("/")}.${r.format}`;
 
-  // We only know an image's tags from which lists it appears in
-  const tags = $("lb-tags");
-  tags.textContent = "";
-  for (const tag of CONFIG.tags) {
-    if (!state.lists[tag]?.has(r.public_id)) continue;
-    const b = el("button", { type: "button", class: "pill" }, tag);
-    b.onclick = () => { closeLightbox(); state.active = new Set([tag]); rebuild(true); };
-    tags.appendChild(b);
-  }
+  renderLbTags(r);
   $("lb").classList.add("open");
   document.body.style.overflow = "hidden";
+}
+
+// We only know an image's tags from which lists it appears in
+function renderLbTags(r) {
+  const host = $("lb-tags");
+  host.textContent = "";
+  for (const tag of CONFIG.tags) {
+    const has = !!state.lists[tag]?.has(r.public_id);
+    if (!has && !EDIT) continue;
+    const b = el("button", { type: "button", class: "pill" + (EDIT && has ? " on" : "") }, tag);
+    b.onclick = EDIT
+      ? () => toggleTag(r, tag, !has, b)
+      : () => { closeLightbox(); state.active = new Set([tag]); rebuild(true); };
+    host.appendChild(b);
+  }
+}
+
+function passphrase(reset) {
+  let p = null;
+  try { p = reset ? null : localStorage.getItem("mood-pass"); } catch {}
+  if (!p) {
+    p = prompt("Passphrase for editing tags");
+    if (p) try { localStorage.setItem("mood-pass", p); } catch {}
+  }
+  return p;
+}
+
+async function toggleTag(r, tag, on, btn, retried) {
+  const pass = passphrase(retried);
+  if (!pass) return;
+  btn.disabled = true;
+  btn.style.opacity = ".5";
+  try {
+    const res = await fetch(CONFIG.tagApi, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Passphrase": pass },
+      body: JSON.stringify({ public_id: r.public_id, [on ? "add" : "remove"]: [tag] })
+    });
+    const data = await res.json();
+    if (res.status === 401 && !retried) return toggleTag(r, tag, on, btn, true);
+    if (!res.ok) throw new Error(data.error || res.status);
+    // Mirror Cloudinary's answer locally; the public lists take ~60s to catch up
+    for (const t of CONFIG.tags) {
+      if (!state.lists[t]) state.lists[t] = new Map();
+      data.tags.includes(t) ? state.lists[t].set(r.public_id, r) : state.lists[t].delete(r.public_id);
+    }
+  } catch (err) {
+    alert(`Couldn’t update tags: ${err.message}`);
+  }
+  if (state.items[state.lbIndex] === r) renderLbTags(r);
+  renderControls();
 }
 
 function closeLightbox() {
