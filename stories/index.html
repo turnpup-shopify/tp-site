@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Alex Turney — Stories</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="Interview story bank: career stories mapped to Amazon's Leadership Principles.">
+    <meta name="author" content="built by: alex turney">
+    <link rel="shortcut icon" href="/imgBin/favicon1.ico">
+    <style>
+        :root {
+            --bg: #161616;
+            --card: rgba(255, 255, 255, 0.04);
+            --line: rgba(255, 255, 255, 0.12);
+            --text: #eeede9;
+            --muted: rgba(238, 237, 233, 0.6);
+            --dim: rgba(238, 237, 233, 0.35);
+            --fill: rgba(255, 196, 0, 0.16);
+            --fill-text: #ffd65c;
+            --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: inherit; }
+
+        /* sticky bar */
+        .bar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 24px;
+            background: var(--grain), linear-gradient(135deg, rgba(8, 8, 10, 0.88), rgba(40, 40, 48, 0.7));
+            background-size: 160px 160px, 100% 100%;
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+                    backdrop-filter: blur(14px) saturate(140%);
+            border-bottom: 1px solid var(--line);
+        }
+        .bar .home {
+            font-size: 13px;
+            letter-spacing: 2px;
+            text-decoration: none;
+            color: var(--muted);
+        }
+        .bar .home:hover { color: var(--text); }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 18px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text);
+            font: inherit;
+            font-size: 14px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+        }
+        .btn:hover { background: var(--text); color: #000; }
+
+        main {
+            max-width: 880px;
+            margin: 0 auto;
+            padding: 56px 24px 96px;
+        }
+
+        /* header */
+        h1 {
+            margin: 0;
+            font-size: clamp(40px, 8vw, 72px);
+            line-height: 1;
+            font-weight: 700;
+            letter-spacing: -1px;
+            text-transform: uppercase;
+        }
+        .headline {
+            margin: 14px 0 0;
+            font-size: clamp(18px, 2.6vw, 24px);
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        .summary {
+            margin: 32px 0 0;
+            font-size: 19px;
+            line-height: 1.5;
+            max-width: 720px;
+        }
+        .fill {
+            padding: 0 4px;
+            border-radius: 4px;
+            background: var(--fill);
+            color: var(--fill-text);
+        }
+
+        /* headline numbers */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            margin: 40px 0 0;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            overflow: hidden;
+            background: var(--line);
+        }
+        .stat {
+            padding: 18px 16px;
+            background: var(--bg);
+        }
+        .stat b {
+            display: block;
+            font-size: 28px;
+            line-height: 1.1;
+        }
+        .stat span {
+            display: block;
+            margin-top: 4px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        /* tabs */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin: 48px 0 0;
+            padding: 4px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            width: fit-content;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+        .tab {
+            padding: 8px 18px;
+            border: 0;
+            border-radius: 999px;
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            font-size: 14px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .tab:hover { color: var(--text); }
+        .tab.on { background: var(--text); color: #000; }
+        .panel { display: none; }
+        .panel.on { display: block; }
+
+        /* section labels + chips */
+        .label {
+            margin: 40px 0 14px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .filters .hint {
+            font-size: 13px;
+            color: var(--dim);
+            margin-right: 4px;
+        }
+        .chip {
+            padding: 6px 14px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .chip:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.35); }
+        .chip.on { background: var(--text); border-color: var(--text); color: #000; }
+        .chip .n { opacity: 0.55; margin-left: 4px; }
+        .chip.thin { border-style: dashed; }
+
+        /* principle intro */
+        .lp-intro {
+            padding: 20px 22px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--card);
+        }
+        .lp-intro h2 {
+            margin: 0;
+            font-size: 24px;
+            text-transform: uppercase;
+        }
+        .lp-intro .means { margin: 6px 0 0; color: var(--muted); }
+        .lp-intro .qs-label {
+            margin: 18px 0 6px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--dim);
+        }
+        .lp-intro ul { margin: 0; padding-left: 18px; }
+        .lp-intro li { margin-bottom: 4px; }
+
+        /* story cards (same shape as resume roles) */
+        .story {
+            position: relative;
+            margin-bottom: 12px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--card);
+            transition: border-color 0.15s;
+        }
+        .story:hover { border-color: rgba(255, 255, 255, 0.22); }
+        .story.draft { border-style: dashed; }
+        .story-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            width: 100%;
+            padding: 20px 22px;
+            border: 0;
+            background: none;
+            color: inherit;
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+        .story-co {
+            margin: 0;
+            font-size: 13px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        .story-title {
+            margin: 2px 0 0;
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+        .story-angle {
+            margin: 8px 0 0;
+            font-size: 14px;
+            color: var(--muted);
+        }
+        .story-angle b { color: var(--text); font-weight: 600; }
+        .story-wins {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 12px;
+        }
+        .win {
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            font-size: 12px;
+            white-space: nowrap;
+        }
+        .win.lp { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+        .win.todo { background: var(--fill); color: var(--fill-text); }
+        .toggle {
+            flex: none;
+            width: 28px;
+            height: 28px;
+            margin-top: 2px;
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 16px;
+            color: var(--muted);
+            transition: transform 0.2s;
+        }
+        .story.open .toggle { transform: rotate(45deg); }
+        .story-body {
+            display: none;
+            padding: 0 22px 20px;
+        }
+        .story.open .story-body { display: block; }
+        .star {
+            display: grid;
+            grid-template-columns: 96px 1fr;
+            gap: 10px 16px;
+            margin: 0;
+        }
+        .star dt {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--dim);
+            padding-top: 3px;
+        }
+        .star dd { margin: 0; }
+        .star ul { margin: 0; padding-left: 18px; }
+        .star li { margin-bottom: 6px; }
+
+        /* coverage */
+        .cov-row {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            gap: 16px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--line);
+            align-items: start;
+        }
+        .cov-row button.lpname {
+            padding: 0;
+            border: 0;
+            background: none;
+            color: var(--text);
+            font: inherit;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+        }
+        .cov-row button.lpname:hover { text-decoration: underline; }
+        .cov-row .count { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
+        .cov-row.thin .count { color: var(--fill-text); }
+        .cov-stories { display: flex; flex-wrap: wrap; gap: 6px; }
+
+        /* prep */
+        .prep {
+            padding: 20px 22px;
+            margin-bottom: 12px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--card);
+        }
+        .prep h3 { margin: 0 0 8px; font-size: 18px; text-transform: uppercase; }
+        .prep p { margin: 0 0 10px; }
+        .prep ul, .prep ol { margin: 0; padding-left: 18px; }
+        .prep li { margin-bottom: 6px; }
+
+        footer {
+            margin-top: 56px;
+            font-size: 13px;
+            color: var(--dim);
+        }
+
+        @media (max-width: 640px) {
+            .bar { padding: 10px 16px; }
+            main { padding: 40px 16px 72px; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .story-head { padding: 18px 16px; }
+            .story-body { padding: 0 16px 16px; }
+            .summary { font-size: 17px; }
+            .star { grid-template-columns: 1fr; gap: 2px; }
+            .star dd { margin-bottom: 10px; }
+            .cov-row { grid-template-columns: 1fr; gap: 8px; }
+        }
+
+        @media print {
+            :root { --text: #111; --muted: #555; --dim: #888; --line: #ddd; --fill: #fff3c4; --fill-text: #6b4e00; }
+            body { background: #fff; color: #111; font-size: 10pt; }
+            .bar, .tabs, .filters, .toggle, .stats { display: none !important; }
+            main { max-width: none; padding: 0; }
+            .story { break-inside: avoid; }
+            .story-body { display: block !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bar">
+        <a class="home" href="/">&larr; ALEXTURNEY.COM</a>
+        <a class="btn" href="/resume/">Resume</a>
+    </div>
+
+    <main>
+        <h1>Stories</h1>
+        <p class="headline">The interview story bank.</p>
+
+        <p class="summary">Every story worth telling from ten-plus years in DTC and product, written in STAR form and mapped to Amazon's Leadership Principles. The facts come from the resume; the bits in <span class="fill">highlight</span> are details only I know, so fill them in before the loop.</p>
+
+        <div class="stats">
+            <div class="stat"><b id="st-stories">0</b><span>stories in the bank</span></div>
+            <div class="stat"><b>16</b><span>leadership principles</span></div>
+            <div class="stat"><b id="st-thin">0</b><span>principles with fewer than 2 stories</span></div>
+            <div class="stat"><b id="st-todo">0</b><span>stories still to write</span></div>
+        </div>
+
+        <div class="tabs" role="tablist">
+            <button class="tab on" data-panel="principles" role="tab">By principle</button>
+            <button class="tab" data-panel="bank" role="tab">Story bank</button>
+            <button class="tab" data-panel="coverage" role="tab">Coverage</button>
+            <button class="tab" data-panel="prep" role="tab">How to tell it</button>
+        </div>
+
+        <!-- by principle -->
+        <section class="panel on" id="principles">
+            <p class="label">Pick a principle</p>
+            <div class="filters" id="lp-chips"></div>
+            <div class="lp-intro" id="lp-intro"></div>
+            <p class="label">Stories that answer it</p>
+            <div id="lp-stories"></div>
+        </section>
+
+        <!-- story bank -->
+        <section class="panel" id="bank">
+            <p class="label">Every story</p>
+            <div class="filters" id="co-chips"></div>
+            <div id="bank-stories"></div>
+        </section>
+
+        <!-- coverage -->
+        <section class="panel" id="coverage">
+            <p class="label">Which stories cover which principles</p>
+            <p style="margin:0 0 12px;color:var(--muted);font-size:14px">Aim for at least two stories per principle so a follow-up never forces a repeat. Dashed chips are stories still to write.</p>
+            <div id="cov"></div>
+        </section>
+
+        <!-- prep -->
+        <section class="panel" id="prep">
+            <p class="label">How to tell it</p>
+            <div class="prep">
+                <h3>The shape</h3>
+                <ol>
+                    <li><b>Situation</b> (15 sec): the company, the stakes, one number.</li>
+                    <li><b>Task</b> (10 sec): what I owned. Say "I", not "we".</li>
+                    <li><b>Action</b> (60–90 sec): three or four decisions I made and why. This is most of the answer.</li>
+                    <li><b>Result</b> (15 sec): the metric, then what it led to.</li>
+                    <li><b>Learning</b> (10 sec): what I'd do differently or now do every time.</li>
+                </ol>
+                <p style="margin-top:10px">Two to three minutes total. Stop and let them dig in.</p>
+            </div>
+            <div class="prep">
+                <h3>What Amazon interviewers look for</h3>
+                <ul>
+                    <li>Each interviewer owns two or three principles and will ask follow-ups until the story runs out. Know the numbers behind every claim.</li>
+                    <li>They separate my work from the team's. Be specific about what I did, decided, or pushed back on.</li>
+                    <li>Recent stories (last two to three years) carry more weight. Lead with First Day and ILIA where they fit.</li>
+                    <li>Failure questions are real. Have a story where I was wrong and say so plainly, then show what changed.</li>
+                    <li>Don't tell the same story twice in one loop. Use the Coverage tab to plan a different primary story per interviewer.</li>
+                    <li>Data first: name the metric, the baseline, the change, and the timeframe.</li>
+                </ul>
+            </div>
+            <div class="prep">
+                <h3>Follow-ups to expect on any story</h3>
+                <ul>
+                    <li>What was the hardest part, and what would you do differently?</li>
+                    <li>How did you measure it? What was the baseline?</li>
+                    <li>Who disagreed, and how did you handle it?</li>
+                    <li>What did you decide without full data, and what was the risk?</li>
+                    <li>What happened after you left / six months later?</li>
+                </ul>
+            </div>
+            <div class="prep">
+                <h3>Tell me about yourself (60 seconds)</h3>
+                <p>I run e-commerce and digital product for high-growth consumer brands. I started at Nike as a product manager on commerce and then growth for Nike Run Club, where I learned to build habits for millions of weekly users. Since then I've led DTC at Milk Bar, Wolf &amp; Shepherd, ILIA Beauty, and now First Day, where we took the business from eight to nine figures. The thread through all of it is pairing customer empathy with testing discipline: find what customers actually respond to, prove it with data, and scale it. <span class="fill">[[Why this role / why Amazon, in one sentence]]</span></p>
+            </div>
+        </section>
+
+        <footer>Click a story to expand it. Highlighted text marks details still to fill in.</footer>
+    </main>
+
+    <script>
+    // Amazon's 16 Leadership Principles, with the questions interviewers commonly ask for each
+    var LPS = [
+        { id: "customer", name: "Customer Obsession",
+          means: "Start with the customer and work backwards. Earn and keep their trust, even when it costs the business in the short term.",
+          qs: ["Tell me about a time you went above and beyond for a customer.",
+               "Tell me about a time you used customer feedback to change a product or decision.",
+               "Tell me about a time you had to balance what the customer wanted against what the business needed.",
+               "How do you find out what customers want when they can't tell you?"] },
+        { id: "ownership", name: "Ownership",
+          means: "Act on behalf of the whole company, think long term, and never say \"that's not my job.\"",
+          qs: ["Tell me about a time you took on something well outside your role.",
+               "Tell me about a time you made a long-term call at the expense of a short-term win.",
+               "Tell me about a time you saw a problem nobody owned and fixed it.",
+               "Tell me about a time you didn't deliver on a commitment."] },
+        { id: "invent", name: "Invent and Simplify",
+          means: "Expect and require innovation, look outside for ideas, and find ways to make things simpler.",
+          qs: ["Tell me about the most innovative thing you've built or launched.",
+               "Tell me about a time you found a simple solution to a complicated problem.",
+               "Tell me about a time you simplified a process for your team or customers."] },
+        { id: "right", name: "Are Right, A Lot",
+          means: "Strong judgment and good instincts. Seek out views that challenge your own.",
+          qs: ["Tell me about a time you made an important decision with incomplete data.",
+               "Tell me about a time you were wrong. What happened?",
+               "Tell me about a time you changed your mind after hearing a different perspective.",
+               "Tell me about a judgment call that turned out to be right when others disagreed."] },
+        { id: "curious", name: "Learn and Be Curious",
+          means: "Never done learning. Curious about new possibilities and act to explore them.",
+          qs: ["Tell me about a time you had to learn something new quickly to do your job.",
+               "Tell me about a time curiosity led you to an improvement nobody asked for.",
+               "How do you stay current in your field?"] },
+        { id: "hire", name: "Hire and Develop the Best",
+          means: "Raise the bar with every hire, recognize talent, and coach people seriously.",
+          qs: ["Tell me about a time you built a team from scratch.",
+               "Tell me about someone you coached who grew significantly.",
+               "Tell me about a time you had to manage an underperformer.",
+               "Tell me about a hire you got wrong."] },
+        { id: "standards", name: "Insist on the Highest Standards",
+          means: "Keep raising the bar. Don't send defects downstream; fix problems so they stay fixed.",
+          qs: ["Tell me about a time you refused to ship something that wasn't good enough.",
+               "Tell me about a time you raised the bar for your team.",
+               "Tell me about a time you weren't satisfied with how things were being done."] },
+        { id: "big", name: "Think Big",
+          means: "Create and communicate a bold direction that inspires results. Look around corners.",
+          qs: ["Tell me about the boldest idea you pitched and drove.",
+               "Tell me about a time you took a big, calculated risk.",
+               "Tell me about a time you had to sell a vision to skeptical leadership."] },
+        { id: "action", name: "Bias for Action",
+          means: "Speed matters. Many decisions are reversible and don't need extensive study.",
+          qs: ["Tell me about a time you made a decision quickly without all the information.",
+               "Tell me about a time you took a calculated risk under time pressure.",
+               "Tell me about a time you moved fast and it went wrong."] },
+        { id: "frugal", name: "Frugality",
+          means: "Accomplish more with less. Constraints breed resourcefulness and invention.",
+          qs: ["Tell me about a time you delivered with far fewer resources than you wanted.",
+               "Tell me about a time you saved the company significant money.",
+               "Tell me about a time you got creative because there was no budget."] },
+        { id: "trust", name: "Earn Trust",
+          means: "Listen, speak candidly, treat others respectfully. Be self-critical, even when it's awkward.",
+          qs: ["Tell me about a time you received hard feedback. What did you do?",
+               "Tell me about a time you had to deliver bad news to leadership.",
+               "Tell me about a time you won over a skeptical stakeholder or partner team.",
+               "Tell me about a mistake you owned publicly."] },
+        { id: "deep", name: "Dive Deep",
+          means: "Operate at every level, stay close to the details, and be skeptical when metrics and anecdotes disagree.",
+          qs: ["Tell me about a time data led you to a root cause nobody else saw.",
+               "Tell me about a time a metric looked wrong and you dug in.",
+               "Tell me about a problem you had to get deep into the details to solve."] },
+        { id: "backbone", name: "Have Backbone; Disagree and Commit",
+          means: "Challenge decisions you disagree with, even when it's uncomfortable. Once decided, commit fully.",
+          qs: ["Tell me about a time you disagreed with your manager or a senior leader.",
+               "Tell me about a time you committed to a decision you disagreed with.",
+               "Tell me about a time you pushed back on a popular idea."] },
+        { id: "results", name: "Deliver Results",
+          means: "Focus on the key inputs and deliver them with the right quality and on time. Rise to setbacks.",
+          qs: ["Tell me about your biggest professional result.",
+               "Tell me about a time you hit a goal despite major obstacles.",
+               "Tell me about a time you missed a goal. What did you learn?"] },
+        { id: "employer", name: "Strive to be Earth's Best Employer",
+          means: "Create a safer, more productive, more diverse, and more just work environment. Lead with empathy.",
+          qs: ["Tell me about a time you improved your team's working environment.",
+               "Tell me about a time you supported someone through a hard stretch.",
+               "How do you make sure everyone on your team has a voice?"] },
+        { id: "scale", name: "Success and Scale Bring Broad Responsibility",
+          means: "Be humble and thoughtful about second-order effects on customers, communities, and the planet.",
+          qs: ["Tell me about a decision where you considered impact beyond your own team or metric.",
+               "Tell me about a time you pushed back on something that wasn't right for customers, even though it would have helped the numbers.",
+               "Tell me about a time you made a business more sustainable or responsible."] }
+    ];
+
+    // story bank. fits maps a principle id to the angle to lead with for that principle.
+    // [[...]] marks details still to fill in. draft: true = a story I still need to pick.
+    var STORIES = [
+        {
+            id: "firstday-scale",
+            company: "First Day", when: "2025 – Present",
+            title: "Owning DTC from 8 to 9 figures",
+            wins: ["8 → 9 figures revenue", "New product lines"],
+            fits: {
+                ownership: "I owned the whole channel (growth, product, engineering, design) through hypergrowth, not just one lever.",
+                results: "The biggest result on my resume, and the most recent.",
+                big: "Scaling the site and team for new product lines before the demand showed up.",
+                hire: "How I built and leveled the team as the business 10x'd."
+            },
+            s: "First Day is a subscription supplement brand. When I joined, DTC was an [[8-figure]] business about to expand into new product lines [[which ones]].",
+            t: "I owned e-commerce growth and CRO, digital product, engineering, and digital design, with the job of keeping the channel growing while the catalog expanded.",
+            a: [
+                "Set the roadmap around [[the 2–3 biggest bets: e.g., subscription flow, PDP for new lines, checkout]].",
+                "Built the testing cadence so every launch shipped with [[an experiment / measurement plan]].",
+                "Restructured the team as we scaled: [[hires, reporting changes, agency vs in-house calls]].",
+                "Planned the site for new product lines before launch: [[navigation, bundles, cross-sell into the subscription]]."
+            ],
+            r: "The DTC channel grew from 8 to 9 figures in revenue. [[Subscriber growth, conversion, or AOV change]].",
+            learn: "[[What I'd do earlier next time, e.g., hire ahead of the curve, invest in data infrastructure sooner]].",
+            follow: ["What broke as you scaled?", "Which bet didn't work?", "How did you prioritize across growth and new product lines?"]
+        },
+        {
+            id: "ilia-growth",
+            company: "ILIA Beauty", when: "2024 – 2025",
+            title: "Three straight quarters of double-digit growth on a headless site",
+            wins: ["3 qtrs double-digit YoY", "Revenue + EBITDA", "Headless"],
+            fits: {
+                results: "Beat digital targets three quarters in a row on both revenue and EBITDA.",
+                deep: "Knowing which of the levers (offers, loyalty, spend, launches) actually drove the growth.",
+                ownership: "Owned the P&L, forecast, and budget, not just the site."
+            },
+            s: "ILIA had a headless website and a DTC channel under pressure as the brand expanded wholesale into Ulta and Amazon. [[Baseline growth rate when I joined]].",
+            t: "As Senior Director, I owned the DTC P&L, forecast, and budget, plus the digital roadmap, with a target of [[growth target]].",
+            a: [
+                "Prioritized the roadmap around four levers: welcome offer testing, in-house testing, the loyalty program, and ad spend optimization.",
+                "Evolved the product launch strategy so DTC stayed the best place to buy while wholesale grew.",
+                "Ran the forecast weekly and reallocated [[budget / spend]] when [[signal]].",
+                "[[A specific capability built on the headless stack]]."
+            ],
+            r: "Three straight quarters of double-digit YoY growth on top-line revenue and EBITDA, beating digital expectations.",
+            learn: "[[e.g., which lever was worth the most and what I'd have started on day one]].",
+            follow: ["How much of the growth was you vs. the market or brand?", "What did EBITDA growth require you to cut?", "How did you forecast?"]
+        },
+        {
+            id: "ilia-testing",
+            company: "ILIA Beauty", when: "2024 – 2025",
+            title: "Bringing testing in-house and rethinking the welcome offer",
+            wins: ["In-house testing", "Welcome offer tests"],
+            fits: {
+                invent: "Replaced an outsourced testing setup with an in-house program the team could run themselves.",
+                frugal: "Cut agency cost and sped up the test cycle at the same time.",
+                deep: "Read the welcome offer results past the top-line conversion: margin, repeat rate, and offer abuse.",
+                curious: "Went outside beauty for welcome offer ideas."
+            },
+            s: "Testing at ILIA [[was run by an agency / barely existed]], so tests were slow and the welcome offer hadn't been questioned in [[how long]].",
+            t: "I wanted the team running its own experiments and a welcome offer that paid back, not just one that converted.",
+            a: [
+                "Onboarded [[tool]] and trained [[who]] to build and read tests.",
+                "Set up a backlog ranked by expected impact and effort, with a shared results log.",
+                "Tested welcome offers [[e.g., % off vs gift vs free shipping]], measuring [[first-order margin and 90-day repeat]], not just signup rate.",
+                "[[The surprising result and the call I made]]."
+            ],
+            r: "[[Test velocity before/after, winning offer impact, money saved]]. It fed into the three quarters of double-digit growth.",
+            learn: "[[e.g., the best-converting offer isn't always the most profitable]].",
+            follow: ["How did you decide test duration and significance?", "Which test lost that you expected to win?"]
+        },
+        {
+            id: "ilia-wholesale",
+            company: "ILIA Beauty", when: "2024 – 2025",
+            title: "Protecting DTC as the brand went into Ulta and Amazon",
+            wins: ["Launch strategy", "Channel conflict"],
+            fits: {
+                trust: "Built alignment with wholesale and brand teams whose goals pulled against DTC.",
+                customer: "Kept the DTC customer's experience first (early access, loyalty perks) while the brand spread to other channels.",
+                backbone: "[[Where I pushed back on a wholesale or launch decision and what happened]]."
+            },
+            s: "ILIA expanded wholesale distribution to Ulta and Amazon, which risked cannibalizing DTC and confusing launch timing.",
+            t: "Make the DTC site and loyalty program a reason to keep buying direct, without fighting the wholesale team.",
+            a: [
+                "Reworked the product launch strategy: [[early access for loyalty members / DTC exclusives / launch sequencing]].",
+                "Aligned with wholesale and brand leads on [[shared calendar, pricing rules, promo guardrails]].",
+                "[[A disagreement and how it got resolved]]."
+            ],
+            r: "[[DTC share held / launch revenue / loyalty engagement]], while DTC kept growing double digits.",
+            learn: "[[What I learned about working across channels]].",
+            follow: ["What did you give up to get alignment?", "How did you measure cannibalization?"]
+        },
+        {
+            id: "ilia-intl",
+            company: "ILIA Beauty", when: "2024 – 2025",
+            title: "Taking on international expansion, acquisition, and CX",
+            wins: ["New geographies", "Expanded scope"],
+            fits: {
+                ownership: "My scope grew to international, acquisition, retention, and CX because I kept taking on problems nobody owned.",
+                action: "Launched into new geographies on a timeline that didn't allow perfect information.",
+                curious: "Learned [[markets, duties, local payment, localization]] fast."
+            },
+            s: "ILIA was scaling into new geographies [[which ones]], and nobody clearly owned the DTC experience in them.",
+            t: "I took on international expansion along with acquisition, retention, and CX.",
+            a: [
+                "[[Platform / localization decisions: Shopify Markets, currencies, duties, shipping]].",
+                "[[How I decided which markets first]].",
+                "[[What I shipped fast and fixed later]]."
+            ],
+            r: "[[International revenue, launch timing, CX metrics]].",
+            learn: "[[What I'd do differently entering a new market]].",
+            follow: ["What did you not know going in?", "What was reversible vs. not?"]
+        },
+        {
+            id: "ws-team",
+            company: "Wolf & Shepherd", when: "2022 – 2023",
+            title: "Building the e-commerce team from scratch",
+            wins: ["Team from zero", "+20% ROAS"],
+            fits: {
+                hire: "Hired and structured a team covering marketing, retention, ops, merchandising, data, and UX.",
+                standards: "Set the bar for creative and site quality that drove the ROAS improvement.",
+                frugal: "Decided what to hire vs. outsource on a startup budget."
+            },
+            s: "Wolf & Shepherd had no e-commerce team when I joined [[how work was getting done before]].",
+            t: "Build a team covering digital marketing, retention, operations, merchandising, data, and UX, and improve paid efficiency.",
+            a: [
+                "Mapped what the business needed first and hired in that order: [[first hires and why]].",
+                "Set a hiring bar of [[what I looked for]] and [[a hire I'm proud of]].",
+                "Optimized creative and site together, so ads and landing pages told one story.",
+                "[[Rituals: weekly reviews, test log, dashboards]]."
+            ],
+            r: "+20% YoY ROAS through creative and site optimization, with a team of [[N]] that [[what they went on to do]].",
+            learn: "[[What I'd do differently building a team next time]].",
+            follow: ["Who was your best hire and why?", "Did you make a bad hire?", "How did you decide in-house vs. agency?"]
+        },
+        {
+            id: "ws-retention",
+            company: "Wolf & Shepherd", when: "2022 – 2023",
+            title: "+58% retention revenue through personalized lifecycle marketing",
+            wins: ["+58% retention revenue", "+40% repeat customers"],
+            fits: {
+                customer: "Personalized lifecycle around what customers bought and how they wore it.",
+                results: "+58% retention marketing revenue and +40% repeat customers in a year.",
+                deep: "Segmented by [[purchase behavior]] to find where repeat purchase stalled.",
+                big: "Paired the rebrand and site redesign with lifecycle so the whole experience changed at once."
+            },
+            s: "Most Wolf & Shepherd customers bought once. Lifecycle marketing was [[generic / batch-and-blast]].",
+            t: "Grow repeat customers and retention revenue.",
+            a: [
+                "Segmented customers by [[first product, style, size, time since purchase]].",
+                "Built personalized flows: [[post-purchase care, replenishment, cross-sell into new styles]].",
+                "A/B tested [[subject lines, offers, timing]] and kept the winners.",
+                "Tied the push to the rebrand and site redesign, so returning customers met a better site with better GTM execution."
+            ],
+            r: "+40% repeat customers annually and +58% annual increase in retention marketing revenue.",
+            learn: "[[e.g., personalization by product matters more than discount depth]].",
+            follow: ["How much was the rebrand vs. your lifecycle work?", "Which flow drove the most?"]
+        },
+        {
+            id: "mb-ebitda",
+            company: "Milk Bar", when: "2021 – 2022",
+            title: "E-commerce's first EBITDA-positive quarter",
+            wins: ["First EBITDA+ quarter", "Shipping + packaging"],
+            fits: {
+                frugal: "Got to profit by cutting shipping and packaging cost, not by cutting what customers saw.",
+                ownership: "Took on the unit economics, including ops costs outside the usual e-comm remit.",
+                deep: "Broke down order-level costs to find where margin was going.",
+                results: "First time ever the channel was EBITDA positive."
+            },
+            s: "Milk Bar ships perishable desserts, so shipping and packaging ate a huge share of every order. E-commerce had never had an EBITDA-positive quarter.",
+            t: "Get the channel to profitability without hurting the customer experience.",
+            a: [
+                "Broke down cost per order and found [[the biggest cost drivers]].",
+                "Changed shipping [[carrier, zones, thresholds, shipping days]].",
+                "Reworked packaging [[cold packs, box sizes, supplier]] while protecting arrival quality.",
+                "Shifted marketing toward [[higher-margin products / efficient channels]]."
+            ],
+            r: "E-commerce's first-ever EBITDA-positive quarter. [[Cost per order before/after]].",
+            learn: "[[What I learned about unit economics]].",
+            follow: ["Did any change hurt the customer? How did you know?", "Which change saved the most?"]
+        },
+        {
+            id: "mb-cro",
+            company: "Milk Bar", when: "2021 – 2022",
+            title: "Building a CRO program worth $3.5M+ a year",
+            wins: ["$3.5M+ annual revenue", "Program from zero"],
+            fits: {
+                invent: "Created Milk Bar's first CRO program.",
+                deep: "Went through funnel data and user research to find where customers dropped.",
+                right: "Picked which tests to run first, with mostly right calls and a few wrong ones.",
+                results: "$3.5M+ in annual revenue."
+            },
+            s: "Milk Bar had no conversion rate optimization program. Site changes shipped on opinion.",
+            t: "Build a testing program and prove it was worth the investment.",
+            a: [
+                "Combined funnel analytics with user research to find the biggest drop-offs: [[where]].",
+                "Set up [[tool]] and a backlog ranked by impact and confidence.",
+                "Ran [[N]] tests over [[time]]. Biggest winners: [[2–3 examples]].",
+                "Shared results widely so the company started asking for tests instead of opinions."
+            ],
+            r: "$3.5M+ in annual revenue from the CRO program.",
+            learn: "[[e.g., a test I was sure would win that lost]].",
+            follow: ["How did you calculate the $3.5M?", "What's a test that surprised you?"]
+        },
+        {
+            id: "mb-loyalty",
+            company: "Milk Bar", when: "2021 – 2022",
+            title: "Pitching and launching an omni-channel loyalty program",
+            wins: ["+172% engagement", "Pitched it myself"],
+            fits: {
+                big: "Pitched a loyalty program spanning stores and online.",
+                trust: "Got retail, finance, and leadership behind it.",
+                customer: "Designed rewards around how fans actually engaged with Milk Bar."
+            },
+            s: "Milk Bar had passionate fans across stores and online, but no way to recognize or reward them [[and no plan for one]].",
+            t: "I pitched the loyalty program and then owned the launch.",
+            a: [
+                "Built the business case: [[projected impact, cost, platform]].",
+                "Won over [[skeptical stakeholders: retail ops? finance?]] by [[how]].",
+                "Designed it omni-channel so points worked in stores and online: [[platform, POS integration]].",
+                "[[Launch plan and early iteration]]."
+            ],
+            r: "+172% engagement with offerings.",
+            learn: "[[What I'd change about the program design]].",
+            follow: ["Who said no first?", "How did you measure incrementality?"]
+        },
+        {
+            id: "mb-drop",
+            company: "Milk Bar", when: "2021 – 2022",
+            title: "The first online limited-release dessert drop",
+            wins: ["360M+ impressions", "New format"],
+            fits: {
+                big: "Brought a sneaker-drop model to desserts.",
+                action: "Launched fast to test the idea instead of studying it.",
+                invent: "A new format Milk Bar had never done online.",
+                curious: "Borrowed the playbook from my time at Nike."
+            },
+            s: "Milk Bar had never done a limited-release product online. [[Why the timing mattered]].",
+            t: "I pitched the idea and owned the launch.",
+            a: [
+                "Borrowed the drop playbook from sneakers: scarcity, a countdown, a set release time.",
+                "[[Built the site experience for traffic spikes / waitlist / inventory limits]].",
+                "Coordinated with [[kitchen, PR, social]] on [[timeline]].",
+                "[[A risk I accepted to ship on time]]."
+            ],
+            r: "Over 360 million impressions. [[Sell-out time, revenue, new customers]].",
+            learn: "[[What I'd do for drop #2]].",
+            follow: ["What could have gone wrong?", "Was it profitable or just press?"]
+        },
+        {
+            id: "nike-ugc",
+            company: "Nike", when: "Nike Run Club",
+            title: "+49% more runners creating content in Nike Run Club",
+            wins: ["4.5M WAU", "+49% UGC creators"],
+            fits: {
+                customer: "Learned why runners did or didn't share their runs.",
+                curious: "[[Research or data that changed my view of what runners wanted]].",
+                results: "+49% of weekly users creating UGC on a 4.5M WAU app."
+            },
+            s: "Nike Run Club had 4.5M weekly active users, but only [[a small %]] created content [[photos, run shares, posts]].",
+            t: "As Senior Growth PM, I owned the roadmap and the goal of getting more runners creating.",
+            a: [
+                "[[Research: why runners didn't share]].",
+                "Shipped [[features: e.g., photo stickers, run cards, easier sharing]].",
+                "Tested [[entry points / prompts]] and doubled down on [[what worked]]."
+            ],
+            r: "+49% increase in the percentage of weekly users creating UGC.",
+            learn: "[[e.g., removing friction beat adding features]].",
+            follow: ["How did UGC tie to retention?", "What did you cut from the roadmap?"]
+        },
+        {
+            id: "nike-badges",
+            company: "Nike", when: "Nike Run Club",
+            title: "Doubling weekly engagement with challenges and badges",
+            wins: ["2X+ weekly engagement", "Habit formation"],
+            fits: {
+                invent: "Used challenges and achievements to build a running habit.",
+                customer: "Designed for what keeps a runner coming back, not just one more session.",
+                standards: "[[A quality bar I held on the badge experience]]."
+            },
+            s: "Weekly engagement in Nike Run Club [[had plateaued / dropped after the first weeks]].",
+            t: "Drive habit formation.",
+            a: [
+                "Redesigned challenges and achievements (badges) around [[milestones, streaks, social]].",
+                "[[How I tested and iterated]]."
+            ],
+            r: "More than doubled weekly engagement.",
+            learn: "[[What I learned about habit loops]].",
+            follow: ["How did you avoid gimmicks?", "Did engagement stick long term?"]
+        },
+        {
+            id: "nike-pos",
+            company: "Nike", when: "Nike Commerce",
+            title: "Redesigning Nike's point-of-sale system and rolling it out globally",
+            wins: ["$6M/yr labor savings", "Global rollout"],
+            fits: {
+                customer: "Worked backwards from the store employee and the shopper at checkout.",
+                standards: "A global rollout meant no defects sent downstream to thousands of stores.",
+                frugal: "Cut labor costs $6M a year.",
+                invent: "Simplified the UI while adding member attribution and triggered discounts.",
+                scale: "Changed daily work for store staff worldwide, so their experience had to come first."
+            },
+            s: "Nike's point-of-sale was [[slow, complex, a training burden]] for store employees worldwide.",
+            t: "I owned the UX/UI redesign and the global rollout.",
+            a: [
+                "[[Store visits / employee research]].",
+                "Simplified the core checkout flow: [[what changed]].",
+                "Added new features in the same release: member attribution and triggered discounts.",
+                "Rolled it out [[pilot stores, then regions]] to [[N]] stores."
+            ],
+            r: "Reduced labor costs by $6M per year and shipped member attribution and triggered discounts globally.",
+            learn: "[[What a global rollout taught me]].",
+            follow: ["What went wrong in the rollout?", "How did you get store teams to adopt it?"]
+        },
+        {
+            id: "nike-omni",
+            company: "Nike", when: "Nike Commerce",
+            title: "Nike App omni-channel: 600K downloads, $40M+ revenue",
+            wins: ["$40M+ revenue", "600K+ downloads", "5X omni activity"],
+            fits: {
+                results: "$40M+ revenue, 600K+ app downloads, 5X omni-channel activity in two years.",
+                big: "Connected Nike's digital and retail into one member experience.",
+                action: "[[A decision we shipped fast]]."
+            },
+            s: "Nike's app and stores [[didn't talk to each other]].",
+            t: "As a Commerce PM, I owned Nike App omni-channel experiences.",
+            a: [
+                "Launched a suite of retail features: [[e.g., reserve in store, scan for info, member unlocks]].",
+                "[[Partnered with retail ops]] to [[what]]."
+            ],
+            r: "600K+ app downloads, $40M+ in revenue, and 5X omni-channel activity on Nike digital in two years.",
+            learn: "[[What I learned]].",
+            follow: ["How did you attribute revenue to the app?", "Which feature drove the most?"]
+        },
+
+        // stories the resume can't supply. pick one from memory for each.
+        {
+            id: "todo-failure", draft: true,
+            company: "To write", when: "",
+            title: "A time I was wrong or failed",
+            wins: ["Needs a story"],
+            fits: {
+                right: "Amazon always asks this. A real failure with a clear lesson beats a humble-brag.",
+                results: "Use it for \"a time you missed a goal.\"",
+                trust: "Shows I own mistakes."
+            },
+            s: "[[Candidates: a CRO test or launch that flopped, a forecast I missed at ILIA, a hire that didn't work, a feature at Nike that didn't move the metric]].",
+            t: "[[What I was responsible for]].",
+            a: ["[[What I decided and why it was wrong]].", "[[How I found out and what I did next]]."],
+            r: "[[The cost, and what changed afterwards]].",
+            learn: "[[The rule I now follow]].",
+            follow: ["Whose fault was it?", "What would you do differently?"]
+        },
+        {
+            id: "todo-disagree", draft: true,
+            company: "To write", when: "",
+            title: "A time I disagreed with my boss and pushed back",
+            wins: ["Needs a story"],
+            fits: {
+                backbone: "Shows I'll challenge a senior leader with data, then commit either way."
+            },
+            s: "[[Candidates: a discount or promo plan I thought would hurt margin, a launch date, a wholesale decision at ILIA, a roadmap call at Nike]].",
+            t: "[[What was at stake]].",
+            a: ["[[How I raised it, with what data]].", "[[What they said]]."],
+            r: "[[Who was right, and the outcome]].",
+            learn: "[[How I disagree now]].",
+            follow: ["What if they'd still said no?", "How did your relationship change?"]
+        },
+        {
+            id: "todo-commit", draft: true,
+            company: "To write", when: "",
+            title: "A time I committed to a decision I disagreed with",
+            wins: ["Needs a story"],
+            fits: {
+                backbone: "The \"commit\" half: I disagreed, lost the argument, and still delivered."
+            },
+            s: "[[A decision that went against my recommendation]].",
+            t: "[[My role in executing it]].",
+            a: ["[[How I made it work anyway]]."],
+            r: "[[Outcome, and whether I was right]].",
+            learn: "[[What I took from it]].",
+            follow: ["Did you ever say \"I told you so\"?"]
+        },
+        {
+            id: "todo-feedback", draft: true,
+            company: "To write", when: "",
+            title: "Hard feedback I received and acted on",
+            wins: ["Needs a story"],
+            fits: {
+                trust: "Shows self-awareness and that people can be candid with me.",
+                curious: "Shows I keep growing as a leader."
+            },
+            s: "[[Who gave it and when]].",
+            t: "[[The feedback itself]].",
+            a: ["[[What I changed]]."],
+            r: "[[How I know it worked]].",
+            learn: "[[What I'd tell someone getting the same feedback]].",
+            follow: ["Did you agree with it at first?"]
+        },
+        {
+            id: "todo-underperformer", draft: true,
+            company: "To write", when: "",
+            title: "Coaching an underperformer (or growing a star)",
+            wins: ["Needs a story"],
+            fits: {
+                hire: "Amazon asks for both: someone I developed, and someone I had to manage out.",
+                employer: "Shows empathy with accountability."
+            },
+            s: "[[A report at Milk Bar, Wolf & Shepherd, ILIA, or First Day]].",
+            t: "[[What wasn't working, or what potential I saw]].",
+            a: ["[[Expectations set, coaching, check-ins]]."],
+            r: "[[Promoted / turned around / exited respectfully]].",
+            learn: "[[What I'd do sooner]].",
+            follow: ["How long did you wait before acting?"]
+        },
+        {
+            id: "todo-team", draft: true,
+            company: "To write", when: "",
+            title: "Making my team a better place to work",
+            wins: ["Needs a story"],
+            fits: {
+                employer: "The newest principle; most candidates are unprepared for it.",
+                hire: "How I build an environment where people do their best work."
+            },
+            s: "[[Burnout during hypergrowth at First Day? A team through a reorg or layoffs? A new team at Wolf & Shepherd?]]",
+            t: "[[What needed fixing]].",
+            a: ["[[Rituals, workload, recognition, inclusion, flexibility]]."],
+            r: "[[Retention, engagement score, output]].",
+            learn: "[[What I believe about teams now]].",
+            follow: ["How did you balance that with deadlines?"]
+        },
+        {
+            id: "todo-responsibility", draft: true,
+            company: "To write", when: "",
+            title: "Doing the right thing over the easy number",
+            wins: ["Needs a story"],
+            fits: {
+                scale: "A time I passed on a tactic that would have lifted the metric but hurt customers or trust.",
+                customer: "Doubles as a long-term customer trust story."
+            },
+            s: "[[Candidates: dark-pattern subscription cancellation at First Day, aggressive discounting, misleading claims in supplement or beauty marketing, packaging waste at Milk Bar]].",
+            t: "[[The pressure to do it]].",
+            a: ["[[What I did instead]]."],
+            r: "[[Outcome for customers and the business]].",
+            learn: "[[My line]].",
+            follow: ["What did it cost you?"]
+        }
+    ];
+
+    (function() {
+        var byId = {};
+        STORIES.forEach(function(s) { byId[s.id] = s; });
+        var lpName = {};
+        LPS.forEach(function(lp) { lpName[lp.id] = lp.name; });
+
+        // stories for a principle, real ones first
+        function storiesFor(lpId) {
+            return STORIES.filter(function(s) { return s.fits[lpId]; })
+                .sort(function(a, b) { return (a.draft ? 1 : 0) - (b.draft ? 1 : 0); });
+        }
+        function realCount(lpId) {
+            return storiesFor(lpId).filter(function(s) { return !s.draft; }).length;
+        }
+
+        // text with [[...]] placeholders turned into highlighted spans, built without innerHTML
+        function rich(el, text) {
+            text.split(/(\[\[[^\]]*\]\])/).forEach(function(part) {
+                if (!part) return;
+                if (part.indexOf("[[") === 0) {
+                    var m = document.createElement("span");
+                    m.className = "fill";
+                    m.textContent = part.slice(2, -2);
+                    el.appendChild(m);
+                } else {
+                    el.appendChild(document.createTextNode(part));
+                }
+            });
+            return el;
+        }
+        function make(tag, cls, text) {
+            var el = document.createElement(tag);
+            if (cls) el.className = cls;
+            if (text) rich(el, text);
+            return el;
+        }
+
+        // one expandable story card; angleFor shows the angle for that principle
+        function card(s, angleFor, open) {
+            var el = make("article", "story" + (s.draft ? " draft" : "") + (open ? " open" : ""));
+            var head = make("button", "story-head");
+            head.setAttribute("aria-expanded", open ? "true" : "false");
+            var left = document.createElement("div");
+            left.appendChild(make("p", "story-co", s.company + (s.when ? " · " + s.when : "")));
+            left.appendChild(make("p", "story-title", s.title));
+            if (angleFor && s.fits[angleFor]) {
+                var ang = make("p", "story-angle");
+                var b = document.createElement("b");
+                b.textContent = "Lead with: ";
+                ang.appendChild(b);
+                rich(ang, s.fits[angleFor]);
+                left.appendChild(ang);
+            }
+            var wins = make("div", "story-wins");
+            s.wins.forEach(function(w) { wins.appendChild(make("span", "win" + (s.draft ? " todo" : ""), w)); });
+            Object.keys(s.fits).forEach(function(id) {
+                if (id !== angleFor && s.fits[id]) wins.appendChild(make("span", "win lp", lpName[id]));
+            });
+            left.appendChild(wins);
+            head.appendChild(left);
+            var tog = make("span", "toggle", "+");
+            tog.setAttribute("aria-hidden", "true");
+            head.appendChild(tog);
+
+            var body = make("div", "story-body");
+            var dl = make("dl", "star");
+            function row(label, content) {
+                dl.appendChild(make("dt", "", label));
+                var dd = document.createElement("dd");
+                if (Array.isArray(content)) {
+                    var ul = document.createElement("ul");
+                    content.forEach(function(c) { ul.appendChild(make("li", "", c)); });
+                    dd.appendChild(ul);
+                } else {
+                    rich(dd, content);
+                }
+                dl.appendChild(dd);
+            }
+            row("Situation", s.s);
+            row("Task", s.t);
+            row("Action", s.a);
+            row("Result", s.r);
+            row("Learning", s.learn);
+            row("Prep for", s.follow);
+            body.appendChild(dl);
+
+            head.addEventListener("click", function() {
+                var o = el.classList.toggle("open");
+                head.setAttribute("aria-expanded", o ? "true" : "false");
+            });
+            el.appendChild(head);
+            el.appendChild(body);
+            return el;
+        }
+
+        // by principle
+        var lpChips = document.getElementById("lp-chips");
+        var current = LPS[0].id;
+        function showLp(id) {
+            current = id;
+            lpChips.querySelectorAll(".chip").forEach(function(c) { c.classList.toggle("on", c.dataset.lp === id); });
+            var lp = LPS.filter(function(l) { return l.id === id; })[0];
+            var intro = document.getElementById("lp-intro");
+            intro.innerHTML = "";
+            intro.appendChild(make("h2", "", lp.name));
+            intro.appendChild(make("p", "means", lp.means));
+            intro.appendChild(make("p", "qs-label", "What they'll ask"));
+            var ul = document.createElement("ul");
+            lp.qs.forEach(function(q) { ul.appendChild(make("li", "", q)); });
+            intro.appendChild(ul);
+            var list = document.getElementById("lp-stories");
+            list.innerHTML = "";
+            storiesFor(id).forEach(function(s) { list.appendChild(card(s, id, false)); });
+        }
+        LPS.forEach(function(lp) {
+            var c = make("button", "chip" + (realCount(lp.id) < 2 ? " thin" : ""), lp.name);
+            c.dataset.lp = lp.id;
+            var n = make("span", "n", String(realCount(lp.id)));
+            c.appendChild(n);
+            c.addEventListener("click", function() { showLp(lp.id); });
+            lpChips.appendChild(c);
+        });
+
+        // story bank, filterable by company
+        var coChips = document.getElementById("co-chips");
+        var companies = [];
+        STORIES.forEach(function(s) { if (companies.indexOf(s.company) === -1) companies.push(s.company); });
+        function showBank(co) {
+            coChips.querySelectorAll(".chip").forEach(function(c) { c.classList.toggle("on", c.dataset.co === co); });
+            var list = document.getElementById("bank-stories");
+            list.innerHTML = "";
+            STORIES.filter(function(s) { return co === "All" || s.company === co; })
+                .forEach(function(s) { list.appendChild(card(s, null, false)); });
+        }
+        ["All"].concat(companies).forEach(function(co) {
+            var c = make("button", "chip", co);
+            c.dataset.co = co;
+            c.addEventListener("click", function() { showBank(co); });
+            coChips.appendChild(c);
+        });
+
+        // coverage
+        var cov = document.getElementById("cov");
+        LPS.forEach(function(lp) {
+            var n = realCount(lp.id);
+            var r = make("div", "cov-row" + (n < 2 ? " thin" : ""));
+            var name = make("button", "lpname", lp.name);
+            name.appendChild(make("span", "count", n + (n === 1 ? " story" : " stories") + (n < 2 ? " · needs more" : "")));
+            name.addEventListener("click", function() { showTab("principles"); showLp(lp.id); window.scrollTo(0, 0); });
+            r.appendChild(name);
+            var wrap = make("div", "cov-stories");
+            storiesFor(lp.id).forEach(function(s) {
+                wrap.appendChild(make("span", "chip" + (s.draft ? " thin" : ""), (s.draft ? "" : s.company + ": ") + s.title));
+            });
+            r.appendChild(wrap);
+            cov.appendChild(r);
+        });
+
+        // tabs, remembered in the URL hash
+        var tabs = document.querySelectorAll(".tab");
+        function showTab(id) {
+            tabs.forEach(function(t) { t.classList.toggle("on", t.dataset.panel === id); });
+            document.querySelectorAll(".panel").forEach(function(p) { p.classList.toggle("on", p.id === id); });
+            history.replaceState(null, "", "#" + id);
+        }
+        tabs.forEach(function(t) { t.addEventListener("click", function() { showTab(t.dataset.panel); }); });
+
+        // headline numbers
+        document.getElementById("st-stories").textContent = STORIES.filter(function(s) { return !s.draft; }).length;
+        document.getElementById("st-thin").textContent = LPS.filter(function(lp) { return realCount(lp.id) < 2; }).length;
+        document.getElementById("st-todo").textContent = STORIES.filter(function(s) { return s.draft; }).length;
+
+        showLp(current);
+        showBank("All");
+        var start = location.hash.slice(1);
+        if (document.getElementById(start) && document.getElementById(start).classList.contains("panel")) showTab(start);
+    })();
+    </script>
+</body>
+</html>
