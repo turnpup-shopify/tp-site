@@ -68,6 +68,14 @@
         </div>
     </div>
 
+    <div id="rowMenu" class="hidden">
+        <button data-action="edit">Edit in sheet</button>
+        <button data-action="remix">Remix with this</button>
+        <button data-action="copy">Copy</button>
+        <button data-action="share">Share</button>
+    </div>
+    <div id="rowToast" class="hidden"></div>
+
     <a id="editSheet" href="https://docs.google.com/spreadsheets/d/19Rs2b44ADxxFFW9lIyA5DKeUKWUxBFgbkvtdddINEiI/edit" target="_blank" rel="noopener">Edit</a>
 
     <style type="text/css">
@@ -139,6 +147,87 @@
         $(document).on("click", ".detailed .ideaText", function() {
             $(this).next(".ideaDetail").toggleClass("hidden");
         });
+
+        // LONG PRESS A ROW --> menu: edit in sheet / remix with this / copy / share
+        var pressTimer = null, pressStart = null, suppressClick = false, menuLine = null;
+
+        document.addEventListener("pointerdown", function(e) {
+            var card = e.target.closest(".ideaList .line_container");
+            if (!card || e.button > 0) { return; }
+            pressStart = { x: e.clientX, y: e.clientY };
+            pressTimer = setTimeout(function() {
+                pressTimer = null;
+                suppressClick = true;
+                openRowMenu(card.getAttribute("data-line"), pressStart.x, pressStart.y);
+            }, 500);
+        });
+        document.addEventListener("pointermove", function(e) {
+            if (pressTimer && (Math.abs(e.clientX - pressStart.x) > 10 || Math.abs(e.clientY - pressStart.y) > 10)) {
+                clearTimeout(pressTimer);
+                pressTimer = null;
+            }
+        });
+        ["pointerup", "pointercancel"].forEach(function(type) {
+            document.addEventListener(type, function() {
+                clearTimeout(pressTimer);
+                pressTimer = null;
+            });
+        });
+        // the click that ends a long press shouldn't also expand the row or follow its link
+        document.addEventListener("click", function(e) {
+            if (suppressClick) {
+                suppressClick = false;
+                e.preventDefault();
+                e.stopPropagation();
+                return;
+            }
+            if (!e.target.closest("#rowMenu")) { closeRowMenu(); }
+        }, true);
+        document.addEventListener("contextmenu", function(e) {
+            if (e.target.closest(".ideaList .line_container")) { e.preventDefault(); }
+        });
+        document.addEventListener("keydown", function(e) {
+            if (e.key == "Escape") { closeRowMenu(); }
+        });
+        window.addEventListener("scroll", closeRowMenu);
+
+        function openRowMenu(line, x, y) {
+            var menu = document.querySelector("#rowMenu");
+            menuLine = line;
+            menu.querySelector("[data-action='share']").style.display = navigator.share ? "" : "none";
+            menu.classList.remove("hidden");
+            var left = Math.min(x, window.innerWidth - menu.offsetWidth - 8);
+            var top = Math.min(y, window.innerHeight - menu.offsetHeight - 8);
+            menu.style.left = Math.max(8, left) + "px";
+            menu.style.top = Math.max(8, top) + "px";
+        }
+
+        function closeRowMenu() {
+            document.querySelector("#rowMenu").classList.add("hidden");
+        }
+
+        $("#rowMenu").on("click", "button", function() {
+            var action = $(this).attr("data-action");
+            var line = parseInt(menuLine, 10);
+            closeRowMenu();
+            if (action == "edit") {
+                // CSV line 0 is the header (sheet row 1), so sheet row = line + 1
+                window.open("https://docs.google.com/spreadsheets/d/19Rs2b44ADxxFFW9lIyA5DKeUKWUxBFgbkvtdddINEiI/edit#gid=0&range=A" + (line + 1), "_blank", "noopener");
+            } else if (action == "remix") {
+                remixWith(line);
+            } else if (action == "copy") {
+                navigator.clipboard.writeText(ideaAsText(line)).then(function() { showToast("Copied"); });
+            } else if (action == "share") {
+                navigator.share({ text: ideaAsText(line) }).catch(function() {});
+            }
+        });
+
+        function showToast(message) {
+            var toast = document.querySelector("#rowToast");
+            toast.textContent = message;
+            toast.classList.remove("hidden");
+            setTimeout(function() { toast.classList.add("hidden"); }, 1500);
+        }
     </script>
 
     <script>
@@ -213,17 +302,49 @@
         }
     }
 
+    // Remix with this idea pinned in the first slot and a random partner (same category filter) in the second
+    function remixWith(line) {
+        var arrayOfLines = localStorage.getItem("payload").split("\n");
+        var category = document.querySelector("#categoryFilter").value;
+        var candidates = [];
+        $.each(arrayOfLines, function (index, value) {
+            if (index !== 0 && index != line && value.trim() !== "" && (!category || categoryOf(value) == category)) {
+                candidates.push(index);
+            }
+        });
+        $('#bottom_one').html(formatLine(arrayOfLines, line, arrayOfLines[line]));
+        $('#bottom_two').html("");
+        if (candidates.length) {
+            var partner = candidates[randomIntFromInterval(0, candidates.length - 1)];
+            $('#bottom_two').html(formatLine(arrayOfLines, partner, arrayOfLines[partner]));
+        }
+        document.querySelector('.remixContainer').style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // plain-text version of a row for copy / share
+    function ideaAsText(line) {
+        var line_array = localStorage.getItem("payload").split("\n")[line].split(",");
+        var cell = function (i) { return line_array[i]?.trim() || ""; };
+        var text = cell(0);
+        if (cell(2)) { text += "\n" + cell(2); }
+        if (cell(3)) { text += "\nMechanisms: " + cell(3); }
+        if (cell(10)) { text += "\nScore: " + cell(10) + "/15 (make " + cell(5) + " / unique " + cell(6) + " / ship " + cell(7) + " / viral " + cell(8) + " / solo " + cell(9) + ")"; }
+        if (cell(1)) { text += "\n" + cell(1); }
+        return text;
+    }
+
     function categoryOf(value) {
         return value.split(",")[4]?.trim() || "";
     }
 
     // detailed rows: A idea, B link, C description, D mechanisms (" + "), E classification, F–K make/unique/ship/viral/solo/total
-    function formatDetailed(line_array) {
+    function formatDetailed(line_array, index) {
         var cell = function (i) { return line_array[i]?.trim() || ""; };
         var mechanisms = cell(3) ? cell(3).split(" + ") : [];
         var scoreNames = ["make", "unique", "ship", "viral", "solo"];
 
-        var line_html = "<div class='line_container detailed' data-category='" + cell(4) + "'>";
+        var line_html = "<div class='line_container detailed' data-category='" + cell(4) + "' data-line='" + index + "'>";
         line_html += '<div class="ideaText">';
         if (cell(4)) {
             line_html += '<span class="ideaBadge">' + cell(4) + '</span>';
@@ -264,10 +385,10 @@
 
             // rows with a description or total score get the expandable card
             if (line_array[2]?.trim() || line_array[10]?.trim()) {
-                return formatDetailed(line_array);
+                return formatDetailed(line_array, index);
             }
 
-            line_html = "<div class='line_container' data-category='" + categoryOf(value) + "'>";
+            line_html = "<div class='line_container' data-category='" + categoryOf(value) + "' data-line='" + index + "'>";
             if (link && link !== "") {
                 line_html += '<div class="ideaText"><a href="' + link + '" target="_blank" rel="noopener noreferrer" style="color:white; text-decoration: underline !important;">' + ideaText + '</a></div>';
             } else {
@@ -395,6 +516,50 @@
     .ideaList .ideaScores span {
         color: #AAA;
         font-size: 13px;
+    }
+    .ideaList .line_container {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+    }
+    #rowMenu {
+        position: fixed;
+        z-index: 1100;
+        display: flex;
+        flex-direction: column;
+        min-width: 180px;
+        padding: 6px;
+        border-radius: 12px;
+        background: #1B1075;
+        border: 1px solid #C98BFF;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    #rowMenu.hidden, #rowToast.hidden {
+        display: none;
+    }
+    #rowMenu button {
+        padding: 10px 12px;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: #fff;
+        font-size: 16px;
+        text-align: left;
+        cursor: pointer;
+    }
+    #rowMenu button:hover {
+        background: #2F1BC2;
+    }
+    #rowToast {
+        position: fixed;
+        z-index: 1100;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%);
+        padding: 8px 18px;
+        border-radius: 30px;
+        background: #fff;
+        color: #1B1075;
     }
 </style>
 </html>
