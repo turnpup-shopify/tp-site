@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SiteKit</title>
+    <meta name="description" content="Shared components and helpers for every page on alexturney.com.">
+    <link rel="shortcut icon" href="/imgBin/favicon1.ico">
+    <link rel="stylesheet" href="/sitekit/site.css">
+    <script src="/sitekit/site.js" defer></script>
+    <style>
+        h1 { font-size: 40px; margin: 24px 0 8px; }
+        h2 { font-size: 22px; margin: 48px 0 8px; }
+        p { max-width: 680px; }
+        pre {
+            overflow-x: auto;
+            padding: 16px;
+            border: 1px solid var(--sk-border);
+            border-radius: var(--sk-radius);
+            background: var(--sk-surface);
+            font-family: var(--sk-mono);
+            font-size: 13px;
+        }
+        code { font-family: var(--sk-mono); font-size: 0.9em; }
+        #topIdeas li { margin-bottom: 6px; }
+    </style>
+</head>
+<body class="sk">
+    <site-header></site-header>
+
+    <main class="sk-main">
+        <h1>SiteKit</h1>
+        <p class="sk-muted">Shared components for every page on this site. No build step: a page opts in with two lines, then uses plain HTML tags. Change a component once here and every page that uses it updates.</p>
+
+        <h2>Add it to a page</h2>
+<pre>&lt;link rel="stylesheet" href="/sitekit/site.css"&gt;
+&lt;script src="/sitekit/site.js" defer&gt;&lt;/script&gt;
+
+&lt;body class="sk"&gt;   &lt;!-- optional: shared base styles --&gt;
+  &lt;site-header&gt;&lt;/site-header&gt;
+  &lt;main class="sk-main"&gt; … &lt;/main&gt;
+  &lt;site-footer&gt;&lt;/site-footer&gt;
+&lt;/body&gt;</pre>
+        <p>That also loads analytics (Google Tag Manager), so pages no longer need their own copy.</p>
+
+        <h2>Page registry: <code>&lt;page-list&gt;</code></h2>
+        <p>Every page lives in one list, <code>/sitekit/pages.json</code>. The header nav, the footer and these cards are all built from it. Add a row there and the page shows up everywhere.</p>
+        <page-list category="Work"></page-list>
+<pre>&lt;page-list category="Work"&gt;&lt;/page-list&gt;</pre>
+
+        <h2>Straight from a sheet: <code>&lt;sheet-list&gt;</code></h2>
+        <p>Cards from any published Google Sheet, with no JavaScript. Real CSV parsing, so commas, quotes and line breaks in cells are fine. These are the top-scoring ideas from the Lab sheet.</p>
+        <sheet-list
+            src="https://docs.google.com/spreadsheets/d/e/2PACX-1vQ_-BynalYhVxbIO2el50eN3TjHNZ9ZS0TRWbgYvkUSd15r8YZcNFhtBzQAzb5UUwGLZNspx9b6zDRd/pub?output=csv"
+            title="A" text="description" tag="classification" sort="-total" limit="6"></sheet-list>
+<pre>&lt;sheet-list src="…/pub?output=csv"
+  title="A" text="description" tag="classification"
+  sort="-total" limit="6"&gt;&lt;/sheet-list&gt;</pre>
+
+        <h2>Custom layouts: <code>SiteKit.sheet()</code></h2>
+        <p>When a page needs its own layout, get the rows as objects and render them however you like. Each row has its header names (or column letters) as keys, plus <code>_row</code>, its row number in the sheet.</p>
+        <ol id="topIdeas"><li class="sk-muted">Loading…</li></ol>
+<pre>SiteKit.sheet(url).then(function (rows) {
+  rows.filter(r =&gt; r.classification == 'service')
+      .forEach(r =&gt; console.log(r.A, r.total, r._row));
+});</pre>
+
+        <h2>Edit pill: <code>&lt;edit-link&gt;</code></h2>
+        <p>The floating button at bottom left. Point it at whatever feeds the page.</p>
+<pre>&lt;edit-link href="https://docs.google.com/spreadsheets/d/…/edit"&gt;&lt;/edit-link&gt;</pre>
+    </main>
+
+    <site-footer></site-footer>
+    <edit-link href="https://docs.google.com/spreadsheets/d/19Rs2b44ADxxFFW9lIyA5DKeUKWUxBFgbkvtdddINEiI/edit"></edit-link>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var url = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ_-BynalYhVxbIO2el50eN3TjHNZ9ZS0TRWbgYvkUSd15r8YZcNFhtBzQAzb5UUwGLZNspx9b6zDRd/pub?output=csv';
+            SiteKit.sheet(url).then(function (rows) {
+                var services = rows.filter(function (r) { return r.classification == 'service'; })
+                    .sort(function (a, b) { return b.total - a.total; })
+                    .slice(0, 5);
+                document.querySelector('#topIdeas').innerHTML = services.map(function (r) {
+                    return '<li><strong>' + SiteKit.escape(r.A) + '</strong> <span class="sk-muted">' +
+                        SiteKit.escape(r.total) + '/15 · row ' + r._row + '</span></li>';
+                }).join('');
+            });
+        });
+    </script>
+</body>
+</html>
