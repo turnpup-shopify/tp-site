@@ -1,565 +1,436 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <!-- BIBLE SCRIPT -->
-    <script src="/js/gbible.js"></script>
-    <!-- Global site tag (gtag.js) - Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-58905914-1"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', 'UA-58905914-1');
-    </script>    
-    <!-- Google Tag Manager -->
-    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-    })(window,document,'script','dataLayer','GTM-T4FHGCC');</script>
-    <!-- End Google Tag Manager -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/latest/TweenMax.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
-    <script src="https://rawgit.com/peacepostman/wavify/master/wavify.js"></script>
-    <script src="https://rawgit.com/peacepostman/wavify/master/jquery.wavify.js"></script>
-    <title>Alex Turney</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="">
+    <title>The Lab — Alex Turney</title>
+    <meta name="description" content="Every business idea, scored and filterable, with a remix button.">
     <meta name="author" content="built by: alex turney">
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-    <link rel="stylesheet" type="text/css" href="/css/new.css">
     <link rel="shortcut icon" href="/imgBin/favicon1.ico">
-    <link href="https://fonts.googleapis.com/css?family=Josefin+Sans:300" rel="stylesheet">
-</head>
-<body class="gradient">
-    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T4FHGCC"
-    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-    <!-- End Google Tag Manager (noscript) -->
-    <div style="text-align: center; padding: 16px 16px 0;">
-        <a href="https://alexturney.com/creativity" target="_blank" rel="noopener"
-           style="display: inline-block; padding: 10px 22px; border: 2px solid #fff; border-radius: 30px; color: #fff; font-family: 'Josefin Sans', sans-serif; font-size: 18px; text-decoration: none; background: rgba(255,255,255,0.15);">Creativity &rarr;</a>
-    </div>
-    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.4.8/angular.min.js"></script>
-    <script src="/js/jquery.js"></script>
-    <script src="/js/bootstrap.js"></script>
-    <script src="/js/sets.js"></script>
-    <div class="flexContainer" style="margin: 0px;padding: 0px;">
-        <div class="showRemixContainer" style="margin: 0px;padding: 20px;">
-            <a id="showRemix" style=""> Generate Random Ideas Now!!</a>
-            <select id="categoryFilter"><option value="">All categories</option></select>
-            <div class="remixContainer hidden">
-                <div class="ideaList" id="bottom_one"></div>
-                <div class="ideaList" id="bottom_two"></div>
-            </div>
-        </div>
-        <svg width="100%" height="100px" version="1.1" xmlns="http://www.w3.org/2000/svg"><path id="st0" d=""/></svg>
-    </div>
-<!--     <div class="gradient">
-        <svg width="100%" height="100%" version="1.1" xmlns="http://www.w3.org/2000/svg"><path id="st0" d=""/></svg>
-    </div> -->
+    <link rel="stylesheet" href="/sitekit/site.css">
+    <script src="/sitekit/site.js" defer></script>
+    <style>
+        h1 { font-size: 40px; margin: 24px 0 4px; }
 
-    <div style="">
-        <div class="flexContainerBottom" style="margin-top: 0px;">
-            <div class="ideaList" id="one"></div>
-            <div class="ideaList" id="two"></div>
-        </div>
-    </div>
-
-    <div id="rowMenu" class="hidden">
-        <button data-action="edit">Edit in sheet</button>
-        <button data-action="remix">Remix with this</button>
-        <button data-action="copy">Copy</button>
-        <button data-action="share">Share</button>
-    </div>
-    <div id="rowToast" class="hidden"></div>
-
-    <a id="editSheet" href="https://docs.google.com/spreadsheets/d/19Rs2b44ADxxFFW9lIyA5DKeUKWUxBFgbkvtdddINEiI/edit" target="_blank" rel="noopener">Edit</a>
-
-    <style type="text/css">
-        #st0 {stroke:none;}
-    </style>
-
-        <script>        
-        // generate random number between the two (1,3) ==> 1 || 2 || 3    
-        function randomIntFromInterval(min, max) { // min and max included 
-            return Math.floor(Math.random() * (max - min + 1) + min)
-        } 
-
-        // generate two random integers from array
-        function twoRandInts(max){
-            var one = randomIntFromInterval(1, max);     
-            var two = randomIntFromInterval(1, max);
-            while(one==two) {
-                two = randomIntFromInterval(1, max);
-            }
-            return [one, two] 
+        .lab-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 12px;
+            margin: 20px 0;
         }
-    </script>
+        .lab-btn, #categoryFilter {
+            padding: 10px 16px;
+            border: 1px solid var(--sk-border);
+            border-radius: 10px;
+            background: var(--sk-surface);
+            color: var(--sk-text);
+            font: inherit;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .lab-btn.primary {
+            border-color: var(--sk-accent);
+            background: var(--sk-accent);
+            color: var(--sk-bg);
+        }
+        #categoryFilter { text-transform: capitalize; }
+        .lab-hint { font-size: 14px; }
+
+        .lab-remix {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 28px;
+            align-items: flex-start;
+            padding: 12px;
+            border-radius: var(--sk-radius);
+            background: var(--sk-accent-soft);
+        }
+        .lab-remix[hidden] { display: none; }
+
+        .lab-ideas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: flex-start;
+        }
+        .lab-idea {
+            max-width: 560px;
+            border: 1px solid var(--sk-border);
+            border-radius: 10px;
+            background: var(--sk-surface);
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+        .lab-idea-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 4px 8px;
+            padding: 10px 12px;
+            cursor: pointer;
+        }
+        .lab-idea-head a { color: var(--sk-accent); text-decoration: none; }
+        .lab-score { color: var(--sk-accent); white-space: nowrap; font-size: 14px; }
+        .lab-idea-detail {
+            padding: 0 12px 12px;
+            font-size: 14px;
+            color: var(--sk-muted);
+        }
+        .lab-idea-detail p { margin: 0 0 8px; }
+        .lab-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .lab-chip {
+            padding: 2px 8px;
+            border: 1px solid var(--sk-accent);
+            border-radius: 10px;
+            color: var(--sk-text);
+        }
+        .lab-scores { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; }
+
+        #rowMenu {
+            position: fixed;
+            z-index: 1100;
+            display: flex;
+            flex-direction: column;
+            min-width: 190px;
+            padding: 6px;
+            border: 1px solid var(--sk-border);
+            border-radius: 12px;
+            background: var(--sk-surface);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        }
+        #rowMenu[hidden], #toast[hidden] { display: none; }
+        #rowMenu button {
+            padding: 10px 12px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--sk-text);
+            font: inherit;
+            font-size: 16px;
+            text-align: left;
+            cursor: pointer;
+        }
+        #rowMenu button:hover { background: var(--sk-accent-soft); }
+        #rowMenu .danger { color: #d93a3a; border-top: 1px solid var(--sk-border); border-radius: 0 0 8px 8px; }
+        #toast {
+            position: fixed;
+            z-index: 1100;
+            left: 50%;
+            bottom: 24px;
+            transform: translateX(-50%);
+            padding: 8px 18px;
+            border-radius: 30px;
+            background: var(--sk-text);
+            color: var(--sk-bg);
+        }
+    </style>
+</head>
+<body class="sk">
+    <site-header></site-header>
+
+    <main class="sk-main">
+        <h1>The Lab</h1>
+        <p class="sk-muted" id="labCount">Loading ideas…</p>
+
+        <div class="lab-toolbar">
+            <button type="button" class="lab-btn primary" id="remixBtn">Generate random ideas</button>
+            <select id="categoryFilter"><option value="">All categories</option></select>
+            <span class="sk-muted lab-hint">Tap an idea for details · hold for more</span>
+        </div>
+
+        <div class="lab-remix" id="remix" hidden></div>
+        <div class="lab-ideas" id="ideas"></div>
+    </main>
+
+    <site-footer></site-footer>
+    <edit-link href="https://docs.google.com/spreadsheets/d/19Rs2b44ADxxFFW9lIyA5DKeUKWUxBFgbkvtdddINEiI/edit"></edit-link>
+
+    <div id="rowMenu" hidden>
+        <button type="button" data-action="edit">Edit in sheet</button>
+        <button type="button" data-action="remix">Remix with this</button>
+        <button type="button" data-action="copy">Copy</button>
+        <button type="button" data-action="share">Share</button>
+        <button type="button" data-action="delete" class="danger">Delete</button>
+    </div>
+    <div id="toast" hidden></div>
 
     <script>
-        // For Vanilla JavaScript
-        var myWave = wavify( document.querySelector('#st0'), {
-          height: 40,
-          bones: 5,
-          amplitude: 30,
-          color: 'rgba(220, 220, 220, 1.0)',
-          speed: .45
-        })
+    // site.js is deferred, so wait for it before touching SiteKit
+    document.addEventListener('DOMContentLoaded', function () {
+        var CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ_-BynalYhVxbIO2el50eN3TjHNZ9ZS0TRWbgYvkUSd15r8YZcNFhtBzQAzb5UUwGLZNspx9b6zDRd/pub?output=csv';
+        var SHEET_URL = 'https://docs.google.com/spreadsheets/d/19Rs2b44ADxxFFW9lIyA5DKeUKWUxBFgbkvtdddINEiI/edit';
+        // Apps Script web app that deletes a row by its column A value (passcode is prompted, never stored in the repo)
+        var API_URL = 'https://script.google.com/macros/s/AKfycbwVyuDdbWWvO2Yq4-WxUfLFaB87uhqvHBTskAIrhDx2OwUwfC5VrIWHNQYhpizU1bFxUw/exec';
+        var SCORES = ['make', 'unique', 'ship', 'viral', 'solo'];
+        var esc = SiteKit.escape;
 
-    </script>
+        var rows = [];
+        var ideasEl = document.querySelector('#ideas');
+        var remixEl = document.querySelector('#remix');
+        var filterEl = document.querySelector('#categoryFilter');
 
-    <script>
-        // MAIN SCRIPT THAT RUNS ON PAGE LOAD
-        var url = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ_-BynalYhVxbIO2el50eN3TjHNZ9ZS0TRWbgYvkUSd15r8YZcNFhtBzQAzb5UUwGLZNspx9b6zDRd/pub?output=csv';
-        $.ajax({
-          url: url,
-          success: function (data) {
-            createIdeaList(data);
-          },
-          error: function (err) {
-            console.log(err.status);
-          } 
+        // ---------- data ----------
+
+        // sheet columns: A idea, B link, C description, D mechanisms (" + "), E classification, F–K scores + total
+        SiteKit.sheet(CSV_URL).then(function (data) {
+            rows = applyPendingDeletes(data.slice());
+            fillCategories();
+            render();
+        }).catch(function () {
+            document.querySelector('#labCount').textContent = 'Couldn’t load the ideas sheet.';
         });
-    </script>
 
-    <script>
-        // GENERATE RANDOM IDEA
-        // on click --> clear remixes --> generate new remixes --> show
-        document.querySelector("#showRemix").addEventListener("click", function() {
-            document.querySelector('.remixContainer #bottom_one').innerHTML = "";
-            document.querySelector('.remixContainer #bottom_two').innerHTML = "";
-            generateRemix(localStorage.getItem("payload"), document.querySelector("#categoryFilter").value);
-            document.querySelector('.remixContainer').style.display = "block";
-        })
+        function idOf(row) { return row._cells[0] || ''; }
+        function rowById(id) { return rows.find(function (r) { return idOf(r) === id; }); }
+        function category() { return filterEl.value; }
+        function visibleRows() {
+            return rows.filter(function (r) { return !category() || r.classification == category(); });
+        }
 
-        // filter the list by classification (column E); Remix follows the same filter
-        document.querySelector("#categoryFilter").addEventListener("change", function() {
-            var category = this.value;
-            $('#one .line_container, #two .line_container').each(function() {
-                $(this).toggle(category == "" || $(this).attr("data-category") == category);
+        // ---------- rendering ----------
+
+        function card(row) {
+            var mechanisms = row.mechanisms ? row.mechanisms.split(' + ') : [];
+            var html = '<div class="lab-idea" data-row-id="' + esc(idOf(row)) + '">';
+            html += '<div class="lab-idea-head">';
+            if (row.classification) { html += '<span class="sk-tag">' + esc(row.classification) + '</span>'; }
+            html += '<span>' + esc(row.A) + '</span>';
+            if (row.links) { html += '<a href="' + esc(row.links) + '" target="_blank" rel="noopener noreferrer">&#8599;</a>'; }
+            if (row.total) { html += '<span class="lab-score">' + esc(row.total) + '/15</span>'; }
+            html += '</div>';
+            if (row.description || mechanisms.length || row.total) {
+                html += '<div class="lab-idea-detail" hidden>';
+                if (row.description) { html += '<p>' + esc(row.description) + '</p>'; }
+                if (mechanisms.length) {
+                    html += '<div class="lab-chips">' + mechanisms.map(function (m) {
+                        return '<span class="lab-chip">' + esc(m) + '</span>';
+                    }).join('') + '</div>';
+                }
+                html += '<div class="lab-scores">' + SCORES.map(function (s) {
+                    return '<span>' + s + ' ' + esc(row[s] || '–') + '/3</span>';
+                }).join('') + '</div>';
+                html += '</div>';
+            }
+            return html + '</div>';
+        }
+
+        function render() {
+            var list = visibleRows();
+            ideasEl.innerHTML = list.map(card).join('');
+            document.querySelector('#labCount').textContent = category()
+                ? list.length + ' ' + category() + ' ideas of ' + rows.length
+                : rows.length + ' ideas, scored on make, unique, ship, viral and solo.';
+        }
+
+        function fillCategories() {
+            var categories = [];
+            rows.forEach(function (r) {
+                if (r.classification && categories.indexOf(r.classification) == -1) { categories.push(r.classification); }
             });
+            categories.sort().forEach(function (c) {
+                filterEl.insertAdjacentHTML('beforeend', '<option value="' + esc(c) + '">' + esc(c) + '</option>');
+            });
+        }
+
+        filterEl.addEventListener('change', render);
+
+        // tap an idea to expand its description, mechanisms and scores
+        document.addEventListener('click', function (e) {
+            var head = e.target.closest('.lab-idea-head');
+            if (!head || e.target.closest('a')) { return; }
+            var detail = head.nextElementSibling;
+            if (detail) { detail.hidden = !detail.hidden; }
         });
 
-        // expand / collapse an idea's description, mechanisms and scores
-        $(document).on("click", ".detailed .ideaText", function() {
-            $(this).next(".ideaDetail").toggleClass("hidden");
-        });
+        // ---------- remix ----------
 
-        // LONG PRESS A ROW --> menu: edit in sheet / remix with this / copy / share
-        var pressTimer = null, pressStart = null, suppressClick = false, menuLine = null;
+        function showRemix(pinned) {
+            var pool = visibleRows().filter(function (r) { return r !== pinned; });
+            var picks = pinned ? [pinned] : [];
+            while (picks.length < 2 && pool.length) {
+                picks.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+            }
+            remixEl.innerHTML = picks.map(card).join('');
+            remixEl.hidden = picks.length == 0;
+        }
 
-        document.addEventListener("pointerdown", function(e) {
-            var card = e.target.closest(".ideaList .line_container");
-            if (!card || e.button > 0) { return; }
+        document.querySelector('#remixBtn').addEventListener('click', function () { showRemix(null); });
+
+        // ---------- long press menu ----------
+
+        var pressTimer = null, pressStart = null, suppressClick = false, menuId = null;
+        var menu = document.querySelector('#rowMenu');
+
+        document.addEventListener('pointerdown', function (e) {
+            var idea = e.target.closest('.lab-idea');
+            if (!idea || e.button > 0) { return; }
             pressStart = { x: e.clientX, y: e.clientY };
-            pressTimer = setTimeout(function() {
+            pressTimer = setTimeout(function () {
                 pressTimer = null;
                 suppressClick = true;
-                openRowMenu(card.getAttribute("data-line"), pressStart.x, pressStart.y);
+                openMenu(idea.getAttribute('data-row-id'), pressStart.x, pressStart.y);
             }, 500);
         });
-        document.addEventListener("pointermove", function(e) {
+        document.addEventListener('pointermove', function (e) {
             if (pressTimer && (Math.abs(e.clientX - pressStart.x) > 10 || Math.abs(e.clientY - pressStart.y) > 10)) {
                 clearTimeout(pressTimer);
                 pressTimer = null;
             }
         });
-        ["pointerup", "pointercancel"].forEach(function(type) {
-            document.addEventListener(type, function() {
-                clearTimeout(pressTimer);
-                pressTimer = null;
-            });
+        ['pointerup', 'pointercancel'].forEach(function (type) {
+            document.addEventListener(type, function () { clearTimeout(pressTimer); pressTimer = null; });
         });
-        // the click that ends a long press shouldn't also expand the row or follow its link
-        document.addEventListener("click", function(e) {
+        // the click that ends a long press shouldn't also expand the idea or follow its link
+        document.addEventListener('click', function (e) {
             if (suppressClick) {
                 suppressClick = false;
                 e.preventDefault();
                 e.stopPropagation();
                 return;
             }
-            if (!e.target.closest("#rowMenu")) { closeRowMenu(); }
+            if (!e.target.closest('#rowMenu')) { closeMenu(); }
         }, true);
-        document.addEventListener("contextmenu", function(e) {
-            if (e.target.closest(".ideaList .line_container")) { e.preventDefault(); }
+        document.addEventListener('contextmenu', function (e) {
+            if (e.target.closest('.lab-idea')) { e.preventDefault(); }
         });
-        document.addEventListener("keydown", function(e) {
-            if (e.key == "Escape") { closeRowMenu(); }
-        });
-        window.addEventListener("scroll", closeRowMenu);
+        document.addEventListener('keydown', function (e) { if (e.key == 'Escape') { closeMenu(); } });
+        window.addEventListener('scroll', closeMenu);
 
-        function openRowMenu(line, x, y) {
-            var menu = document.querySelector("#rowMenu");
-            menuLine = line;
-            menu.querySelector("[data-action='share']").style.display = navigator.share ? "" : "none";
-            menu.classList.remove("hidden");
-            var left = Math.min(x, window.innerWidth - menu.offsetWidth - 8);
-            var top = Math.min(y, window.innerHeight - menu.offsetHeight - 8);
-            menu.style.left = Math.max(8, left) + "px";
-            menu.style.top = Math.max(8, top) + "px";
+        function openMenu(id, x, y) {
+            menuId = id;
+            menu.querySelector('[data-action="share"]').hidden = !navigator.share;
+            menu.hidden = false;
+            menu.style.left = Math.max(8, Math.min(x, window.innerWidth - menu.offsetWidth - 8)) + 'px';
+            menu.style.top = Math.max(8, Math.min(y, window.innerHeight - menu.offsetHeight - 8)) + 'px';
         }
 
-        function closeRowMenu() {
-            document.querySelector("#rowMenu").classList.add("hidden");
-        }
+        function closeMenu() { menu.hidden = true; }
 
-        $("#rowMenu").on("click", "button", function() {
-            var action = $(this).attr("data-action");
-            var line = parseInt(menuLine, 10);
-            closeRowMenu();
-            if (action == "edit") {
-                // CSV line 0 is the header (sheet row 1), so sheet row = line + 1
-                window.open("https://docs.google.com/spreadsheets/d/19Rs2b44ADxxFFW9lIyA5DKeUKWUxBFgbkvtdddINEiI/edit#gid=0&range=A" + (line + 1), "_blank", "noopener");
-            } else if (action == "remix") {
-                remixWith(line);
-            } else if (action == "copy") {
-                navigator.clipboard.writeText(ideaAsText(line)).then(function() { showToast("Copied"); });
-            } else if (action == "share") {
-                navigator.share({ text: ideaAsText(line) }).catch(function() {});
+        menu.addEventListener('click', function (e) {
+            var button = e.target.closest('button');
+            var row = rowById(menuId);
+            closeMenu();
+            if (!button || !row) { return; }
+            var action = button.getAttribute('data-action');
+            if (action == 'edit') {
+                window.open(SHEET_URL + '#gid=0&range=A' + row._row, '_blank', 'noopener');
+            } else if (action == 'remix') {
+                showRemix(row);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (action == 'copy') {
+                navigator.clipboard.writeText(ideaAsText(row)).then(function () { toast('Copied'); });
+            } else if (action == 'share') {
+                navigator.share({ text: ideaAsText(row) }).catch(function () {});
+            } else if (action == 'delete') {
+                deleteIdea(row);
             }
         });
 
-        function showToast(message) {
-            var toast = document.querySelector("#rowToast");
-            toast.textContent = message;
-            toast.classList.remove("hidden");
-            setTimeout(function() { toast.classList.add("hidden"); }, 1500);
-        }
-    </script>
-
-    <script>
-        // GENERATE RANDOM IDEA
-        // on click --> clear remixes --> generate new remixes --> show
-        function createIdeaList(data) {
-            setNumberOfIdeas(data);
-            var arrayOfLines = data.split("\n");
-            rndIntsArray = twoRandInts(localStorage.getItem("numberOfIdeas"));
-            var rndInt1 = rndIntsArray[0];
-            var rndInt2 = rndIntsArray[1];
-            $.each(arrayOfLines, function (index, value) {
-                var insertThis = formatLine(arrayOfLines, index, value);
-                if (index % 2 == 1) {
-                    $('#one').append(insertThis); 
-                } else {
-                    $('#two').append(insertThis);                    
-                }
-
-                if ((index==rndInt1 || index==rndInt2)) {   
-                    if (index==rndInt1) {
-                        $('#bottom_one').append(insertThis); 
-                    } else {
-                        $('#bottom_two').append(insertThis);                    
-                    }
-                }
-            });
-            populateCategories(arrayOfLines);
+        function ideaAsText(row) {
+            var text = row.A;
+            if (row.description) { text += '\n' + row.description; }
+            if (row.mechanisms) { text += '\nMechanisms: ' + row.mechanisms; }
+            if (row.total) {
+                text += '\nScore: ' + row.total + '/15 (' + SCORES.map(function (s) { return s + ' ' + row[s]; }).join(' / ') + ')';
+            }
+            if (row.links) { text += '\n' + row.links; }
+            return text;
         }
 
-        // fill the category dropdown with every classification in column E
-        function populateCategories(arrayOfLines) {
-            var categories = [];
-            $.each(arrayOfLines, function (index, value) {
-                var category = categoryOf(value);
-                if (index !== 0 && category && categories.indexOf(category) == -1) {
-                    categories.push(category);
-                }
-            });
-            categories.sort();
-            $.each(categories, function (i, category) {
-                $('#categoryFilter').append('<option value="' + category + '">' + category + '</option>');
+        function toast(message) {
+            var el = document.querySelector('#toast');
+            el.textContent = message;
+            el.hidden = false;
+            setTimeout(function () { el.hidden = true; }, 1600);
+        }
+
+        // ---------- delete ----------
+
+        function getSecret() {
+            var secret = null;
+            try { secret = sessionStorage.getItem('sheetSecret'); } catch (e) {}
+            if (!secret) {
+                secret = prompt('Passcode');
+                if (secret) { try { sessionStorage.setItem('sheetSecret', secret); } catch (e) {} }
+            }
+            return secret;
+        }
+
+        // resolves to the deleted sheet row number, or false if no passcode was given
+        function deleteRow(id) {
+            var secret = getSecret();
+            if (!secret) { return Promise.resolve(false); }
+            // text/plain avoids a CORS preflight, which Apps Script can't answer
+            return fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ secret: secret, id: id })
+            }).then(function (res) { return res.json(); }).then(function (data) {
+                if (data.error === 'unauthorized') { try { sessionStorage.removeItem('sheetSecret'); } catch (e) {} }
+                if (!data.ok) { throw new Error(data.error || 'unknown error'); }
+                return data.deletedRow;
             });
         }
 
-        // SET LOCAL STORAGE VARIABLES based on API response
-        function setNumberOfIdeas(payload) {
-            var tempArray = payload.split("\n");        
-            var tempLength = tempArray.length - 1;
-            localStorage.setItem("numberOfIdeas", tempLength);
-            localStorage.setItem("payload", payload);
-        }
-    </script>
-
-    <script>
-    // pick two random ideas, optionally only from one classification (column E)
-    function generateRemix(data, category) {
-        var arrayOfLines = data.split("\n");
-        var candidates = [];
-        $.each(arrayOfLines, function (index, value) {
-            if (index !== 0 && value.trim() !== "" && (!category || categoryOf(value) == category)) {
-                candidates.push(index);
-            }
-        });
-        if (candidates.length == 0) {
-            return;
-        }
-        var picks = candidates.length > 1 ? twoRandInts(candidates.length) : [1];
-        $('#bottom_one').append(formatLine(arrayOfLines, candidates[picks[0] - 1], arrayOfLines[candidates[picks[0] - 1]]));
-        if (picks.length > 1) {
-            $('#bottom_two').append(formatLine(arrayOfLines, candidates[picks[1] - 1], arrayOfLines[candidates[picks[1] - 1]]));
-        }
-    }
-
-    // Remix with this idea pinned in the first slot and a random partner (same category filter) in the second
-    function remixWith(line) {
-        var arrayOfLines = localStorage.getItem("payload").split("\n");
-        var category = document.querySelector("#categoryFilter").value;
-        var candidates = [];
-        $.each(arrayOfLines, function (index, value) {
-            if (index !== 0 && index != line && value.trim() !== "" && (!category || categoryOf(value) == category)) {
-                candidates.push(index);
-            }
-        });
-        $('#bottom_one').html(formatLine(arrayOfLines, line, arrayOfLines[line]));
-        $('#bottom_two').html("");
-        if (candidates.length) {
-            var partner = candidates[randomIntFromInterval(0, candidates.length - 1)];
-            $('#bottom_two').html(formatLine(arrayOfLines, partner, arrayOfLines[partner]));
-        }
-        document.querySelector('.remixContainer').style.display = "block";
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    // plain-text version of a row for copy / share
-    function ideaAsText(line) {
-        var line_array = localStorage.getItem("payload").split("\n")[line].split(",");
-        var cell = function (i) { return line_array[i]?.trim() || ""; };
-        var text = cell(0);
-        if (cell(2)) { text += "\n" + cell(2); }
-        if (cell(3)) { text += "\nMechanisms: " + cell(3); }
-        if (cell(10)) { text += "\nScore: " + cell(10) + "/15 (make " + cell(5) + " / unique " + cell(6) + " / ship " + cell(7) + " / viral " + cell(8) + " / solo " + cell(9) + ")"; }
-        if (cell(1)) { text += "\n" + cell(1); }
-        return text;
-    }
-
-    function categoryOf(value) {
-        return value.split(",")[4]?.trim() || "";
-    }
-
-    // detailed rows: A idea, B link, C description, D mechanisms (" + "), E classification, F–K make/unique/ship/viral/solo/total
-    function formatDetailed(line_array, index) {
-        var cell = function (i) { return line_array[i]?.trim() || ""; };
-        var mechanisms = cell(3) ? cell(3).split(" + ") : [];
-        var scoreNames = ["make", "unique", "ship", "viral", "solo"];
-
-        var line_html = "<div class='line_container detailed' data-category='" + cell(4) + "' data-line='" + index + "'>";
-        line_html += '<div class="ideaText">';
-        if (cell(4)) {
-            line_html += '<span class="ideaBadge">' + cell(4) + '</span>';
-        }
-        line_html += '<span style="color:white;">' + cell(0) + '</span>';
-        if (cell(1)) {
-            line_html += ' <a href="' + cell(1) + '" target="_blank" rel="noopener noreferrer" style="color:white;">&#8599;</a>';
-        }
-        if (cell(10)) {
-            line_html += '<span class="ideaScore">' + cell(10) + '/15</span>';
-        }
-        line_html += '</div>';
-        line_html += '<div class="ideaDetail hidden">';
-        if (cell(2)) {
-            line_html += '<div class="ideaDesc">' + cell(2) + '</div>';
-        }
-        if (mechanisms.length) {
-            line_html += '<div class="ideaMechs">';
-            for (let i = 0; i < mechanisms.length; i++) {
-                line_html += '<span class="ideaMech">' + mechanisms[i] + '</span>';
-            }
-            line_html += '</div>';
-        }
-        line_html += '<div class="ideaScores">';
-        for (let j = 0; j < scoreNames.length; j++) {
-            line_html += '<span>' + scoreNames[j] + ' ' + (cell(5 + j) || "–") + '/3</span>';
-        }
-        line_html += '</div></div></div>';
-        return line_html;
-    }
-
-    function formatLine(arrayOfLines, index, value) {
-        var line_html = "";
-        if (index !== 0) {
-            var line_array = value.split(",");
-            var ideaText = line_array[0]?.trim();
-            var link = line_array[1]?.trim();
-
-            // rows with a description or total score get the expandable card
-            if (line_array[2]?.trim() || line_array[10]?.trim()) {
-                return formatDetailed(line_array, index);
-            }
-
-            line_html = "<div class='line_container' data-category='" + categoryOf(value) + "' data-line='" + index + "'>";
-            if (link && link !== "") {
-                line_html += '<div class="ideaText"><a href="' + link + '" target="_blank" rel="noopener noreferrer" style="color:white; text-decoration: underline !important;">' + ideaText + '</a></div>';
-            } else {
-                line_html += '<div class="ideaText"><span style="color:white;">' + ideaText + '</span></div>';
-            }
-            line_html += "</div>";
-        }
-        return line_html;
-    }
-    </script>
-
-    <script>
-        // show or hide images on click of cells above {this is for THE WEBSITE REPO research page and less for idea generator (this)}
-         $(".ideaList .open").click(function() {
-                var temp = $(this).attr("data-num");                
-                var isHidden = $(this).parent().next().find("[data-num='"+temp+"']").hasClass("hide");
-                $(this).parent().next().find("img").removeClass("show");
-                $(this).parent().next().find("img").addClass("hide");
-                if (isHidden) {
-                    $(this).parent().next().find("[data-num='"+temp+"']").addClass("show");
-                    $(this).parent().next().find("[data-num='"+temp+"']").removeClass("hide");
-                } else {
-                    $(this).parent().next().find("[data-num='"+temp+"']").addClass("hide");
-                    $(this).parent().next().find("[data-num='"+temp+"']").removeClass("show");
-                }
-
+        function deleteIdea(row) {
+            var id = idOf(row);
+            if (!confirm('Delete “' + row.A + '”?\nThis removes it from the sheet.')) { return; }
+            deleteRow(id).then(function (deletedRow) {
+                if (deletedRow === false) { return; }
+                rememberDelete(id, deletedRow);
+                removeRow(id, deletedRow);
+                render();
+                remixEl.querySelectorAll('.lab-idea').forEach(function (el) {
+                    if (el.getAttribute('data-row-id') === id) { el.remove(); }
+                });
+                toast('Deleted');
+            }).catch(function (err) {
+                alert('Delete failed: ' + err.message);
             });
-    </script>
+        }
 
+        // drop a row and shift the sheet row numbers below it up by one
+        function removeRow(id, deletedRow) {
+            rows = rows.filter(function (r) { return idOf(r) !== id; });
+            if (deletedRow) {
+                rows.forEach(function (r) { if (r._row > deletedRow) { r._row--; } });
+            }
+        }
+
+        // The published CSV can lag the sheet by a few minutes, so a refresh right after a delete
+        // could bring the row back. Remember recent deletes and re-apply them until the CSV catches up.
+        var PENDING_KEY = 'labPendingDeletes';
+
+        function loadPending() {
+            try { return JSON.parse(localStorage.getItem(PENDING_KEY)) || []; } catch (e) { return []; }
+        }
+        function savePending(list) {
+            try { localStorage.setItem(PENDING_KEY, JSON.stringify(list)); } catch (e) {}
+        }
+        function rememberDelete(id, deletedRow) {
+            var list = loadPending();
+            list.push({ id: id, row: deletedRow, at: Date.now() });
+            savePending(list);
+        }
+        function applyPendingDeletes(data) {
+            rows = data;
+            var stillStale = loadPending().filter(function (d) {
+                if (Date.now() - d.at > 30 * 60 * 1000 || !rowById(d.id)) { return false; }
+                removeRow(d.id, d.row);
+                return true;
+            });
+            savePending(stillStale);
+            return rows;
+        }
+    });
+    </script>
 </body>
-<style>
-    .hidden {
-        display: none;    
-    }
-    #showRemix {
-        background-color: #1B1075;
-        padding: 10px; 
-        border-radius: 10px; 
-        color: #ffffff; 
-        margin-bottom: 12px; 
-        display: inline-block;
-    }
-    #showRemix:hover {
-        padding: 10px; 
-        border-radius: 10px; 
-        color: #000; 
-        background-color: #FFF; 
-        border:  1px solid #000;
-    }
-    #editSheet {
-        position: fixed;
-        left: 16px;
-        bottom: 16px;
-        z-index: 1000;
-        padding: 8px 18px;
-        border: 2px solid #fff;
-        border-radius: 30px;
-        color: #fff;
-        font-family: 'Josefin Sans', sans-serif;
-        font-size: 16px;
-        text-decoration: none;
-        background: rgba(27, 16, 117, 0.85);
-    }
-    #editSheet:hover {
-        color: #000;
-        background: #fff;
-    }
-    .remixContainer .line_container {
-        background-color: #2F1BC2;
-    }
-    #categoryFilter {
-        margin: 0 0 12px 8px;
-        padding: 9px 10px;
-        border-radius: 10px;
-        border: none;
-        background-color: #6B1B75;
-        color: #ffffff;
-        font-size: 16px;
-        text-transform: capitalize;
-        cursor: pointer;
-    }
-    .ideaList .line_container.detailed {
-        max-width: 560px;
-        border: 1px solid #C98BFF;
-    }
-    .detailed .ideaText {
-        cursor: pointer;
-    }
-    .ideaList .ideaBadge {
-        display: inline-block;
-        margin-right: 8px;
-        padding: 1px 8px;
-        border-radius: 10px;
-        background: #C98BFF;
-        color: #1B1075;
-        font-size: 12px;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-    }
-    .ideaList .ideaScore {
-        margin-left: 8px;
-        color: #C98BFF;
-        white-space: nowrap;
-    }
-    .ideaDetail {
-        padding: 0 10px 10px;
-        color: #DDD;
-        font-size: 14px;
-    }
-    .ideaDesc {
-        margin-bottom: 8px;
-    }
-    .ideaMechs, .ideaScores {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-bottom: 6px;
-    }
-    .ideaList .ideaMech {
-        padding: 2px 8px;
-        border-radius: 10px;
-        border: 1px solid #C98BFF;
-        color: #EEE;
-    }
-    .ideaList .ideaScores span {
-        color: #AAA;
-        font-size: 13px;
-    }
-    .ideaList .line_container {
-        -webkit-user-select: none;
-        user-select: none;
-        -webkit-touch-callout: none;
-    }
-    #rowMenu {
-        position: fixed;
-        z-index: 1100;
-        display: flex;
-        flex-direction: column;
-        min-width: 180px;
-        padding: 6px;
-        border-radius: 12px;
-        background: #1B1075;
-        border: 1px solid #C98BFF;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-    }
-    #rowMenu.hidden, #rowToast.hidden {
-        display: none;
-    }
-    #rowMenu button {
-        padding: 10px 12px;
-        border: none;
-        border-radius: 8px;
-        background: transparent;
-        color: #fff;
-        font-size: 16px;
-        text-align: left;
-        cursor: pointer;
-    }
-    #rowMenu button:hover {
-        background: #2F1BC2;
-    }
-    #rowToast {
-        position: fixed;
-        z-index: 1100;
-        left: 50%;
-        bottom: 24px;
-        transform: translateX(-50%);
-        padding: 8px 18px;
-        border-radius: 30px;
-        background: #fff;
-        color: #1B1075;
-    }
-</style>
 </html>

@@ -14,7 +14,8 @@
 //
 // JS helpers (window.SiteKit):
 //   SiteKit.sheet(url)    -> Promise of rows as objects keyed by header (blank header -> column letter),
-//                            each with _row = its row number in the sheet. Real CSV parsing:
+//                            each with _row = its row number in the sheet and _cells = the raw,
+//                            untrimmed cell values (for matching the sheet exactly). Real CSV parsing:
 //                            commas, quotes and line breaks inside cells are fine.
 //   SiteKit.parseCSV(txt) -> array of arrays
 //   SiteKit.pages()       -> Promise of the pages.json entries
@@ -75,8 +76,8 @@
                 var rows = parseCSV(text);
                 var header = (rows.shift() || []).map(function (h, i) { return h.trim() || columnLetter(i); });
                 return rows.map(function (cells, r) {
-                    // every row also answers to its column letters (A, B, …)
-                    var obj = { _row: r + 2 };
+                    // every row also answers to its column letters (A, B, …); _cells keeps the untrimmed values
+                    var obj = { _row: r + 2, _cells: cells };
                     header.forEach(function (h, i) {
                         var v = (cells[i] || '').trim();
                         obj[h] = v;
