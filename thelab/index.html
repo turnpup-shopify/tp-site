@@ -10,6 +10,37 @@
     <link rel="stylesheet" href="/sitekit/site.css">
     <script src="/sitekit/site.js" defer></script>
     <style>
+        /* the Lab's original look (animated gradient, dark cards, purple accents) on top of SiteKit */
+        body.lab {
+            --sk-text: #ffffff;
+            --sk-muted: rgba(255, 255, 255, 0.8);
+            --sk-surface: #222222;
+            --sk-border: rgba(255, 255, 255, 0.25);
+            --sk-accent: #c98bff;
+            --sk-accent-soft: rgba(27, 16, 117, 0.35);
+            --sk-max: 1600px;
+            min-height: 100vh;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: labGradient 15s ease infinite;
+        }
+        @keyframes labGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            body.lab { animation: none; }
+        }
+        body.lab .sk-nav a, body.lab .sk-footer-nav a { color: rgba(255, 255, 255, 0.85); }
+        body.lab .sk-nav a:hover, body.lab .sk-nav a[aria-current="page"] { color: #ffffff; text-decoration: underline; }
+        body.lab .sk-footer { border-top-color: rgba(255, 255, 255, 0.3); }
+        body.lab .sk-edit {
+            border: 2px solid #ffffff;
+            background: rgba(27, 16, 117, 0.85);
+            color: #ffffff;
+        }
+
         h1 { font-size: 40px; margin: 24px 0 4px; }
 
         .lab-toolbar {
@@ -21,63 +52,62 @@
         }
         .lab-btn, #categoryFilter {
             padding: 10px 16px;
-            border: 1px solid var(--sk-border);
+            border: none;
             border-radius: 10px;
-            background: var(--sk-surface);
-            color: var(--sk-text);
+            color: #ffffff;
             font: inherit;
-            font-size: 15px;
+            font-size: 16px;
             cursor: pointer;
         }
-        .lab-btn.primary {
-            border-color: var(--sk-accent);
-            background: var(--sk-accent);
-            color: var(--sk-bg);
-        }
-        #categoryFilter { text-transform: capitalize; }
+        .lab-btn { background: #1b1075; }
+        #categoryFilter { background: #6b1b75; text-transform: capitalize; }
+        .lab-btn:hover, #categoryFilter:hover { background: #ffffff; color: #000000; }
         .lab-hint { font-size: 14px; }
 
         .lab-remix {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 28px;
             align-items: flex-start;
-            padding: 12px;
-            border-radius: var(--sk-radius);
-            background: var(--sk-accent-soft);
+            gap: 6px 20px;
+            margin-bottom: 28px;
         }
         .lab-remix[hidden] { display: none; }
+        .lab-remix .lab-idea { background: #2f1bc2; }
 
         .lab-ideas {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
             align-items: flex-start;
+            gap: 6px 20px;
         }
         .lab-idea {
             max-width: 560px;
-            border: 1px solid var(--sk-border);
-            border-radius: 10px;
-            background: var(--sk-surface);
+            border: 1px solid #c98bff;
+            border-radius: 6px;
+            background: #222222;
+            color: #ffffff;
             -webkit-user-select: none;
             user-select: none;
             -webkit-touch-callout: none;
         }
+        /* badge, title, link and score flow inline so long titles wrap like normal text */
         .lab-idea-head {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: baseline;
-            gap: 4px 8px;
-            padding: 10px 12px;
+            padding: 10px;
             cursor: pointer;
         }
-        .lab-idea-head a { color: var(--sk-accent); text-decoration: none; }
-        .lab-score { color: var(--sk-accent); white-space: nowrap; font-size: 14px; }
+        .lab-idea-head .sk-tag {
+            display: inline-block;
+            margin-right: 8px;
+            background: #c98bff;
+            color: #1b1075;
+            vertical-align: 1px;
+        }
+        .lab-idea-head a { margin-left: 6px; color: #ffffff; text-decoration: none; }
+        .lab-score { margin-left: 8px; color: #c98bff; white-space: nowrap; }
         .lab-idea-detail {
-            padding: 0 12px 12px;
+            padding: 0 10px 10px;
             font-size: 14px;
-            color: var(--sk-muted);
+            color: #dddddd;
         }
         .lab-idea-detail p { margin: 0 0 8px; }
         .lab-chips {
@@ -88,11 +118,11 @@
         }
         .lab-chip {
             padding: 2px 8px;
-            border: 1px solid var(--sk-accent);
+            border: 1px solid #c98bff;
             border-radius: 10px;
-            color: var(--sk-text);
+            color: #eeeeee;
         }
-        .lab-scores { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; }
+        .lab-scores { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: #aaaaaa; }
 
         #rowMenu {
             position: fixed;
@@ -101,10 +131,10 @@
             flex-direction: column;
             min-width: 190px;
             padding: 6px;
-            border: 1px solid var(--sk-border);
+            border: 1px solid #c98bff;
             border-radius: 12px;
-            background: var(--sk-surface);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+            background: #1b1075;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
         }
         #rowMenu[hidden], #toast[hidden] { display: none; }
         #rowMenu button {
@@ -112,14 +142,14 @@
             border: none;
             border-radius: 8px;
             background: transparent;
-            color: var(--sk-text);
+            color: #ffffff;
             font: inherit;
             font-size: 16px;
             text-align: left;
             cursor: pointer;
         }
-        #rowMenu button:hover { background: var(--sk-accent-soft); }
-        #rowMenu .danger { color: #d93a3a; border-top: 1px solid var(--sk-border); border-radius: 0 0 8px 8px; }
+        #rowMenu button:hover { background: #2f1bc2; }
+        #rowMenu .danger { color: #ff8a8a; border-top: 1px solid rgba(255, 255, 255, 0.2); border-radius: 0 0 8px 8px; }
         #toast {
             position: fixed;
             z-index: 1100;
@@ -128,12 +158,12 @@
             transform: translateX(-50%);
             padding: 8px 18px;
             border-radius: 30px;
-            background: var(--sk-text);
-            color: var(--sk-bg);
+            background: #ffffff;
+            color: #1b1075;
         }
     </style>
 </head>
-<body class="sk">
+<body class="sk lab">
     <site-header></site-header>
 
     <main class="sk-main">
@@ -141,7 +171,7 @@
         <p class="sk-muted" id="labCount">Loading ideas…</p>
 
         <div class="lab-toolbar">
-            <button type="button" class="lab-btn primary" id="remixBtn">Generate random ideas</button>
+            <button type="button" class="lab-btn" id="remixBtn">Generate random ideas</button>
             <select id="categoryFilter"><option value="">All categories</option></select>
             <span class="sk-muted lab-hint">Tap an idea for details · hold for more</span>
         </div>
