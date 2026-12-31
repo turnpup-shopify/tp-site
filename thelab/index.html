@@ -49,7 +49,7 @@
     <div class="flexContainer" style="margin: 0px;padding: 0px;">
         <div class="showRemixContainer" style="margin: 0px;padding: 20px;">
             <a id="showRemix" style=""> Generate Random Ideas Now!!</a>
-            <a id="showFusionRemix" style=""> Remix Fusions</a>
+            <select id="categoryFilter"><option value="">All categories</option></select>
             <div class="remixContainer hidden">
                 <div class="ideaList" id="bottom_one"></div>
                 <div class="ideaList" id="bottom_two"></div>
@@ -123,21 +123,21 @@
         document.querySelector("#showRemix").addEventListener("click", function() {
             document.querySelector('.remixContainer #bottom_one').innerHTML = "";
             document.querySelector('.remixContainer #bottom_two').innerHTML = "";
-            generateRemix(localStorage.getItem("payload"));
+            generateRemix(localStorage.getItem("payload"), document.querySelector("#categoryFilter").value);
             document.querySelector('.remixContainer').style.display = "block";
         })
 
-        // same as above, but only picks from fusion rows (column E = fusion)
-        document.querySelector("#showFusionRemix").addEventListener("click", function() {
-            document.querySelector('.remixContainer #bottom_one').innerHTML = "";
-            document.querySelector('.remixContainer #bottom_two').innerHTML = "";
-            generateFusionRemix(localStorage.getItem("payload"));
-            document.querySelector('.remixContainer').style.display = "block";
-        })
+        // filter the list by classification (column E); Remix follows the same filter
+        document.querySelector("#categoryFilter").addEventListener("change", function() {
+            var category = this.value;
+            $('#one .line_container, #two .line_container').each(function() {
+                $(this).toggle(category == "" || $(this).attr("data-category") == category);
+            });
+        });
 
-        // expand / collapse a fusion's description, mechanisms and scores
-        $(document).on("click", ".fusion .ideaText", function() {
-            $(this).next(".fusionDetail").toggleClass("hidden");
+        // expand / collapse an idea's description, mechanisms and scores
+        $(document).on("click", ".detailed .ideaText", function() {
+            $(this).next(".ideaDetail").toggleClass("hidden");
         });
     </script>
 
@@ -166,6 +166,22 @@
                     }
                 }
             });
+            populateCategories(arrayOfLines);
+        }
+
+        // fill the category dropdown with every classification in column E
+        function populateCategories(arrayOfLines) {
+            var categories = [];
+            $.each(arrayOfLines, function (index, value) {
+                var category = categoryOf(value);
+                if (index !== 0 && category && categories.indexOf(category) == -1) {
+                    categories.push(category);
+                }
+            });
+            categories.sort();
+            $.each(categories, function (i, category) {
+                $('#categoryFilter').append('<option value="' + category + '">' + category + '</option>');
+            });
         }
 
         // SET LOCAL STORAGE VARIABLES based on API response
@@ -178,72 +194,60 @@
     </script>
 
     <script>
-    function generateRemix(data) {
-        setNumberOfIdeas(data);
+    // pick two random ideas, optionally only from one classification (column E)
+    function generateRemix(data, category) {
         var arrayOfLines = data.split("\n");
-        rndIntsArray = twoRandInts(localStorage.getItem("numberOfIdeas"));
-        var rndInt1 = rndIntsArray[0];
-        var rndInt2 = rndIntsArray[1]; 
+        var candidates = [];
         $.each(arrayOfLines, function (index, value) {
-            // index of line is the # and value is the actual line from .each fxn
-            var insertThis = formatLine(arrayOfLines, index, value);
-            if ((index==rndInt1 || index==rndInt2)) {   
-                if (index==rndInt1) {
-                    $('#bottom_one').append(insertThis); 
-                } else {
-                    $('#bottom_two').append(insertThis);                    
-                }
-            }     
-        });
-    }
-
-    // pick two random fusion rows (column E = fusion)
-    function generateFusionRemix(data) {
-        var arrayOfLines = data.split("\n");
-        var fusionLines = [];
-        $.each(arrayOfLines, function (index, value) {
-            if (index !== 0 && isFusion(value)) {
-                fusionLines.push(index);
+            if (index !== 0 && value.trim() !== "" && (!category || categoryOf(value) == category)) {
+                candidates.push(index);
             }
         });
-        if (fusionLines.length == 0) {
+        if (candidates.length == 0) {
             return;
         }
-        var picks = fusionLines.length > 1 ? twoRandInts(fusionLines.length) : [1];
-        $('#bottom_one').append(formatLine(arrayOfLines, fusionLines[picks[0] - 1], arrayOfLines[fusionLines[picks[0] - 1]]));
+        var picks = candidates.length > 1 ? twoRandInts(candidates.length) : [1];
+        $('#bottom_one').append(formatLine(arrayOfLines, candidates[picks[0] - 1], arrayOfLines[candidates[picks[0] - 1]]));
         if (picks.length > 1) {
-            $('#bottom_two').append(formatLine(arrayOfLines, fusionLines[picks[1] - 1], arrayOfLines[fusionLines[picks[1] - 1]]));
+            $('#bottom_two').append(formatLine(arrayOfLines, candidates[picks[1] - 1], arrayOfLines[candidates[picks[1] - 1]]));
         }
     }
 
-    function isFusion(value) {
-        return value.split(",")[4]?.trim() == "fusion";
+    function categoryOf(value) {
+        return value.split(",")[4]?.trim() || "";
     }
 
-    // fusion rows: A name – gloss, C description, D mechanisms (" + "), F–K make/unique/ship/viral/solo/total
-    function formatFusion(line_array) {
+    // detailed rows: A idea, B link, C description, D mechanisms (" + "), E classification, F–K make/unique/ship/viral/solo/total
+    function formatDetailed(line_array) {
         var cell = function (i) { return line_array[i]?.trim() || ""; };
         var mechanisms = cell(3) ? cell(3).split(" + ") : [];
         var scoreNames = ["make", "unique", "ship", "viral", "solo"];
 
-        var line_html = "<div class='line_container fusion'>";
-        line_html += '<div class="ideaText"><span class="fusionBadge">fusion</span><span style="color:white;">' + cell(0) + '</span>';
+        var line_html = "<div class='line_container detailed' data-category='" + cell(4) + "'>";
+        line_html += '<div class="ideaText">';
+        if (cell(4)) {
+            line_html += '<span class="ideaBadge">' + cell(4) + '</span>';
+        }
+        line_html += '<span style="color:white;">' + cell(0) + '</span>';
+        if (cell(1)) {
+            line_html += ' <a href="' + cell(1) + '" target="_blank" rel="noopener noreferrer" style="color:white;">&#8599;</a>';
+        }
         if (cell(10)) {
-            line_html += '<span class="fusionScore">' + cell(10) + '/15</span>';
+            line_html += '<span class="ideaScore">' + cell(10) + '/15</span>';
         }
         line_html += '</div>';
-        line_html += '<div class="fusionDetail hidden">';
+        line_html += '<div class="ideaDetail hidden">';
         if (cell(2)) {
-            line_html += '<div class="fusionDesc">' + cell(2) + '</div>';
+            line_html += '<div class="ideaDesc">' + cell(2) + '</div>';
         }
         if (mechanisms.length) {
-            line_html += '<div class="fusionMechs">';
+            line_html += '<div class="ideaMechs">';
             for (let i = 0; i < mechanisms.length; i++) {
-                line_html += '<span class="fusionMech">' + mechanisms[i] + '</span>';
+                line_html += '<span class="ideaMech">' + mechanisms[i] + '</span>';
             }
             line_html += '</div>';
         }
-        line_html += '<div class="fusionScores">';
+        line_html += '<div class="ideaScores">';
         for (let j = 0; j < scoreNames.length; j++) {
             line_html += '<span>' + scoreNames[j] + ' ' + (cell(5 + j) || "–") + '/3</span>';
         }
@@ -258,11 +262,12 @@
             var ideaText = line_array[0]?.trim();
             var link = line_array[1]?.trim();
 
-            if (isFusion(value)) {
-                return formatFusion(line_array);
+            // rows with a description or total score get the expandable card
+            if (line_array[2]?.trim() || line_array[10]?.trim()) {
+                return formatDetailed(line_array);
             }
 
-            line_html = "<div class='line_container'>";
+            line_html = "<div class='line_container' data-category='" + categoryOf(value) + "'>";
             if (link && link !== "") {
                 line_html += '<div class="ideaText"><a href="' + link + '" target="_blank" rel="noopener noreferrer" style="color:white; text-decoration: underline !important;">' + ideaText + '</a></div>';
             } else {
@@ -333,27 +338,24 @@
     .remixContainer .line_container {
         background-color: #2F1BC2;
     }
-    #showFusionRemix {
-        background-color: #6B1B75;
-        padding: 10px;
-        border-radius: 10px;
-        color: #ffffff;
+    #categoryFilter {
         margin: 0 0 12px 8px;
-        display: inline-block;
+        padding: 9px 10px;
+        border-radius: 10px;
+        border: none;
+        background-color: #6B1B75;
+        color: #ffffff;
+        font-size: 16px;
+        text-transform: capitalize;
         cursor: pointer;
     }
-    #showFusionRemix:hover {
-        color: #000;
-        background-color: #FFF;
-    }
-    .ideaList .line_container.fusion {
+    .ideaList .line_container.detailed {
         max-width: 560px;
-        border: 1px solid #C98BFF;
     }
-    .fusion .ideaText {
+    .detailed .ideaText {
         cursor: pointer;
     }
-    .ideaList .fusionBadge {
+    .ideaList .ideaBadge {
         display: inline-block;
         margin-right: 8px;
         padding: 1px 8px;
@@ -364,32 +366,32 @@
         text-transform: uppercase;
         letter-spacing: 1px;
     }
-    .ideaList .fusionScore {
+    .ideaList .ideaScore {
         margin-left: 8px;
         color: #C98BFF;
         white-space: nowrap;
     }
-    .fusionDetail {
+    .ideaDetail {
         padding: 0 10px 10px;
         color: #DDD;
         font-size: 14px;
     }
-    .fusionDesc {
+    .ideaDesc {
         margin-bottom: 8px;
     }
-    .fusionMechs, .fusionScores {
+    .ideaMechs, .ideaScores {
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
         margin-bottom: 6px;
     }
-    .ideaList .fusionMech {
+    .ideaList .ideaMech {
         padding: 2px 8px;
         border-radius: 10px;
         border: 1px solid #C98BFF;
         color: #EEE;
     }
-    .ideaList .fusionScores span {
+    .ideaList .ideaScores span {
         color: #AAA;
         font-size: 13px;
     }
