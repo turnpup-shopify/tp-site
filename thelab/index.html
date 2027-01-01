@@ -379,7 +379,7 @@
                 <option value="viral">Most viral</option>
                 <option value="solo">Most solo-friendly</option>
             </select>
-            <button type="button" class="lab-btn" id="starredToggle" aria-pressed="false">&#9733; Shortlist</button>
+            <button type="button" class="lab-btn" id="starredToggle" aria-pressed="false">&#9733; Favs</button>
         </div>
         <p class="sk-muted lab-hint">Tap an idea for details · tap a mechanism to see every idea using it · &#8943;, hold or right-click for actions</p>
 
@@ -390,7 +390,7 @@
     <edit-link href="https://docs.google.com/spreadsheets/d/19Rs2b44ADxxFFW9lIyA5DKeUKWUxBFgbkvtdddINEiI/edit"></edit-link>
 
     <div id="rowMenu" hidden>
-        <button type="button" data-action="star">Add to shortlist</button>
+        <button type="button" data-action="star">&#9734; + Favorite</button>
         <button type="button" data-action="remix">Remix with this</button>
         <button type="button" data-action="edit">Edit in sheet</button>
         <button type="button" data-action="copy">Copy</button>
@@ -488,7 +488,7 @@
             var html = '<div class="lab-idea" data-row-id="' + esc(idOf(row)) + '">';
             html += '<div class="lab-idea-head">';
             html += '<span class="lab-category">' + esc(row.classification || 'idea') +
-                (row.starred ? ' <span class="lab-star" title="On your shortlist">&#9733;</span>' : '') + '</span>';
+                (row.starred ? ' <span class="lab-star" title="In your Favs">&#9733;</span>' : '') + '</span>';
             html += '<span class="lab-title">' + esc(row.A);
             if (row.links) { html += '<a href="' + esc(row.links) + '" target="_blank" rel="noopener noreferrer">&#8599;</a>'; }
             html += '</span></div>';
@@ -735,7 +735,7 @@
             return row;
         }
 
-        // ---------- shortlist ----------
+        // ---------- favorites (the sheet's "starred" column) ----------
 
         function toggleStar(row) {
             var starred = !row.starred;
@@ -747,9 +747,9 @@
                 if (!remixEl.hidden && lastRemix) {
                     remixEl.querySelector('.lab-remix').innerHTML = card(lastRemix.a) + card(lastRemix.b);
                 }
-                toast(starred ? 'Added to shortlist' : 'Removed from shortlist');
+                toast(starred ? 'Added to Favs' : 'Removed from Favs');
             }).catch(function (err) {
-                apiFailed('Shortlist', err);
+                apiFailed('Favorite', err);
             });
         }
 
@@ -803,7 +803,7 @@
             var row = rowById(id);
             menuId = id;
             menu.querySelector('[data-action="share"]').hidden = !navigator.share;
-            menu.querySelector('[data-action="star"]').textContent = row && row.starred ? 'Remove from shortlist' : 'Add to shortlist';
+            menu.querySelector('[data-action="star"]').textContent = row && row.starred ? '\u2605 Remove from Favs' : '\u2606 + Favorite';
             menu.hidden = false;
             menu.style.left = Math.max(8, Math.min(x, window.innerWidth - menu.offsetWidth - 8)) + 'px';
             menu.style.top = Math.max(8, Math.min(y, window.innerHeight - menu.offsetHeight - 8)) + 'px';

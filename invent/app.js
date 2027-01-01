@@ -457,7 +457,7 @@
 
     function ideaTile(i) {
         const img = i.sketch ? `<img data-blob="${esc(i.sketch)}" alt="">` : `<div class="tile-ph">${esc(i.source || methodName(i.method))}</div>`;
-        return `<a class="tile" href="#/idea/${esc(i.id)}">${img}<span class="tile-title">${i.starred ? '<span class="star" aria-label="Starred">★</span> ' : ''}${esc(i.title)}</span>
+        return `<a class="tile" href="#/idea/${esc(i.id)}">${img}<span class="tile-title">${i.starred ? '<span class="star" aria-label="Favorite">★</span> ' : ''}${esc(i.title)}</span>
             <span class="tile-meta">${esc(methodName(i.method))}${i.status != 'new' ? ' · ' + esc(STATUS[i.status]) : ''}</span></a>`;
     }
 
@@ -576,7 +576,7 @@
                 riffs = data.concepts || [];
                 riffEl.innerHTML = `<p class="section-label">Three riffs</p>` + riffs.map((c, n) => `<div class="riff-card">
                     <strong>${esc(c.name)}</strong><p>${esc(c.pitch)}</p><p class="sub">${esc(c.how)}</p><p class="sub">Buyer: ${esc(c.buyer)}</p>
-                    <div class="row"><button type="button" class="btn small" data-star-riff="${n}" aria-pressed="false">☆ Star</button>
+                    <div class="row"><button type="button" class="btn small" data-star-riff="${n}" aria-pressed="false">☆ + Favorite</button>
                     <button type="button" class="btn small" data-keep="${n}">Save and open</button></div></div>`).join('');
                 riffEl.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
             }).catch(err => {
@@ -601,8 +601,8 @@
                 idea.starred = !idea.starred;
                 putIdea(idea);
                 star.setAttribute('aria-pressed', idea.starred);
-                star.textContent = idea.starred ? '★ Starred' : '☆ Star';
-                toast(idea.starred ? 'Starred and saved to your ideas.' : 'Unstarred. It’s still in your ideas.');
+                star.textContent = idea.starred ? '★ Favorite' : '☆ + Favorite';
+                toast(idea.starred ? 'Added to Favs and saved to your ideas.' : 'Removed from Favs. It’s still in your ideas.');
                 return;
             }
             const b = e.target.closest('[data-keep]');
@@ -2043,7 +2043,7 @@
             ${row(METHODS[5])}
             <p class="section-label">Saved</p>
             <div class="row"><a class="btn" href="#/ideas">Your ideas (${list.filter(i => i.status != 'dropped').length})</a>
-                <a class="btn" href="#/ideas?f=starred">★ Starred (${list.filter(i => i.starred && i.status != 'dropped').length})</a>
+                <a class="btn" href="#/ideas?f=starred">★ Favs (${list.filter(i => i.starred && i.status != 'dropped').length})</a>
                 <a class="btn" href="#/ideas?f=keep">Prototype list (${keep})</a></div>
         </section>`);
         $('[data-theme]', el).addEventListener('click', e => {
@@ -2057,7 +2057,7 @@
 
     function ideasPage(filter) {
         const all = ideas();
-        const tabs = [['all', 'All'], ['starred', '★ Starred'], ['new', 'New'], ['keep', 'Prototype list'], ['rework', 'Rework'], ['dropped', 'Archive']];
+        const tabs = [['all', 'All'], ['starred', '★ Favs'], ['new', 'New'], ['keep', 'Prototype list'], ['rework', 'Rework'], ['dropped', 'Archive']];
         const match = f => i => f == 'all' ? i.status != 'dropped' : f == 'starred' ? i.starred && i.status != 'dropped' : i.status == f;
         const list = all.filter(match(filter));
         page(`<section>
@@ -2079,7 +2079,7 @@
             : '<div class="row"><button type="button" class="btn" data-lab>Send to The Lab</button></div>';
     }
 
-    const starButton = i => `<button type="button" class="btn star-btn" data-star aria-pressed="${!!i.starred}">${i.starred ? '★ Starred' : '☆ Star'}</button>`;
+    const starButton = i => `<button type="button" class="btn star-btn" data-star aria-pressed="${!!i.starred}">${i.starred ? '★ Favorite' : '☆ + Favorite'}</button>`;
 
     function bindStar(el, i) {
         const b = $('[data-star]', el);
@@ -2087,7 +2087,7 @@
             i.starred = !i.starred;
             putIdea(i);
             b.setAttribute('aria-pressed', i.starred);
-            b.textContent = i.starred ? '★ Starred' : '☆ Star';
+            b.textContent = i.starred ? '★ Favorite' : '☆ + Favorite';
         });
     }
 
