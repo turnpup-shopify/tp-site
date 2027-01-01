@@ -188,7 +188,7 @@
         { key: 'change', n: 5, name: 'One Change', from: 'An idea or object', to: 'Four versions, each with one thing changed', time: '5 min' },
         { key: 'check', n: 6, name: 'Gut Check', from: 'A saved idea', to: 'Keep, rework, or drop', time: '2 min' },
     ];
-    const methodName = key => (METHODS.find(m => m.key == key) || { name: key }).name;
+    const methodName = key => key == 'riff' ? 'Riff' : (METHODS.find(m => m.key == key) || { name: key }).name;
 
     const STATUS = { new: 'New', keep: 'Prototype list', rework: 'Rework', dropped: 'Archived' };
 
@@ -532,10 +532,14 @@
         const dlg = h(`<dialog class="spark-sheet" aria-label="Inspiration">
             <div class="spark-body"><p class="sub">Loading sparks…</p></div>
             <div class="row"><button type="button" class="btn primary" data-combine hidden></button>
+                <button type="button" class="btn" data-riff hidden>Riff on this</button>
                 <button type="button" class="btn" data-another hidden>Another</button>
                 <button type="button" class="btn ghost" data-close>Close</button></div>
+            <div class="riff" aria-live="polite"></div>
         </dialog>`);
         const body = $('.spark-body', dlg), combineBtn = $('[data-combine]', dlg), anotherBtn = $('[data-another]', dlg);
+        const riffBtn = $('[data-riff]', dlg), riffEl = $('.riff', dlg);
+        let riffs = [];
         let list = [], shown = opts.attached();
         function paint() {
             const label = opts.label();
@@ -552,7 +556,43 @@
             combineBtn.hidden = false;
             combineBtn.textContent = on ? 'Remove from this idea' : 'Combine with this idea';
             anotherBtn.hidden = list.length < 2;
+            riffBtn.hidden = false;
+            riffs = [];
+            riffEl.innerHTML = '';
         }
+        // Claude (through the Lab's Apps Script) turns idea + spark into three concepts
+        riffBtn.addEventListener('click', () => {
+            if (riffBtn.getAttribute('aria-disabled') == 'true') return;
+            const spark = shown;
+            riffBtn.setAttribute('aria-disabled', 'true');
+            riffEl.innerHTML = '<p class="sub">Riffing… this takes a few seconds.</p>';
+            labApi({
+                action: 'ideate',
+                idea: { label: opts.label(), context: opts.context ? opts.context() : '' },
+                spark: { name: spark.name, insight: spark.insight, description: spark.description },
+            }).then(data => {
+                if (spark !== shown) return;
+                if (!data) { riffEl.innerHTML = ''; return; }
+                riffs = data.concepts || [];
+                riffEl.innerHTML = `<p class="section-label">Three riffs</p>` + riffs.map((c, n) => `<div class="riff-card">
+                    <strong>${esc(c.name)}</strong><p>${esc(c.pitch)}</p><p class="sub">${esc(c.how)}</p><p class="sub">Buyer: ${esc(c.buyer)}</p>
+                    <button type="button" class="btn small" data-keep="${n}">Save as idea</button></div>`).join('');
+                riffEl.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+            }).catch(err => {
+                if (spark === shown) riffEl.innerHTML = `<p class="empty">Couldn’t riff: ${esc(err.message)}</p>`;
+            }).finally(() => riffBtn.removeAttribute('aria-disabled'));
+        });
+        riffEl.addEventListener('click', e => {
+            const b = e.target.closest('[data-keep]');
+            if (!b) return;
+            const c = riffs[+b.dataset.keep];
+            const idea = addIdea({
+                title: c.name.slice(0, 60), method: 'riff', source: opts.label(), job: c.pitch,
+                note: c.how + '\nBuyer: ' + c.buyer, spark: shown, parentId: opts.parentId || null,
+            });
+            dlg.close();
+            location.hash = '#/saved/' + idea.id;
+        });
         combineBtn.addEventListener('click', () => {
             const on = opts.attached() && opts.attached().name == shown.name;
             opts.combine(on ? null : shown);
@@ -606,6 +646,31 @@
             if (secret) { try { sessionStorage.setItem('sheetSecret', secret); } catch (e) {} }
         }
         return secret;
+    }
+
+    // POST to the Lab's Apps Script. Resolves to its JSON reply, or null if no passcode was given.
+    function labApi(payload) {
+        const secret = labSecret();
+        if (!secret) return Promise.resolve(null);
+        // text/plain avoids a CORS preflight, which Apps Script can't answer
+        return fetch(LAB_API, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(Object.assign({ secret }, payload)),
+        }).then(r => r.json()).then(data => {
+            if (data.error == 'unauthorized') { try { sessionStorage.removeItem('sheetSecret'); } catch (err) {} }
+            if (!data.ok) {
+                const known = {
+                    unauthorized: 'Wrong passcode.',
+                    duplicate: 'That idea is already in the sheet.',
+                    'unknown action': 'The Apps Script needs updating. Paste in thelab/apps-script.gs and redeploy.',
+                    'missing id': 'The Apps Script needs updating. Paste in thelab/apps-script.gs and redeploy.',
+                    'no api key': 'Add ANTHROPIC_API_KEY in the Apps Script’s Script Properties.',
+                };
+                throw new Error(known[data.error] || data.error || 'Unknown error');
+            }
+            return data;
+        });
     }
 
     // the card, rewritten in the sheet's columns: A "Name – gloss", description, classification, mechanisms, links
@@ -676,18 +741,10 @@
             if (!fields.A) { msg.textContent = 'Give it a name.'; return; }
             // the Lab finds rows by column A, so it has to be unique
             if (existing.includes(norm(fields.A))) { msg.textContent = 'That idea is already in the sheet. Change the name.'; replay(msg, 'shake'); return; }
-            const secret = labSecret();
-            if (!secret) return;
             submit.setAttribute('aria-disabled', 'true');
             msg.textContent = 'Saving…';
-            // text/plain avoids a CORS preflight, which Apps Script can't answer
-            fetch(LAB_API, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ secret, action: 'add', idea: fields }),
-            }).then(r => r.json()).then(data => {
-                if (data.error == 'unauthorized') { try { sessionStorage.removeItem('sheetSecret'); } catch (err) {} }
-                if (!data.ok) throw new Error(data.error == 'unauthorized' ? 'Wrong passcode.' : data.error == 'duplicate' ? 'That idea is already in the sheet.' : data.error || 'Unknown error');
+            labApi({ action: 'add', idea: fields }).then(data => {
+                if (!data) { msg.textContent = ''; submit.removeAttribute('aria-disabled'); return; }
                 i.lab = { name: fields.A, row: data.row || null, at: Date.now() };
                 putIdea(i);
                 if (embedded()) window.parent.postMessage({ type: 'invent:added', fields, row: data.row || null }, location.origin);
@@ -699,6 +756,19 @@
                 submit.removeAttribute('aria-disabled');
             });
         });
+    }
+
+    // a line of what the draft has so far, so Claude riffs on this idea rather than the label alone
+    function draftContext(s, def) {
+        const parts = ['Made with the ' + def.name + ' exercise.'];
+        if (s.object && s.object.name) parts.push('Object: ' + s.object.name + '.');
+        if (s.traits && s.traits.length) parts.push('Traits: ' + s.traits.join(', ') + '.');
+        if (s.product) parts.push('Product: ' + s.product + '.');
+        if (s.verb && s.category) parts.push('Verb + category: ' + s.verb + ' + ' + s.category + '.');
+        if (s.source) parts.push('Borrowed from: ' + s.source + '.');
+        if (s.ideas) parts.push(s.ideas.filter(t => t && t.trim()).map(t => 'Idea so far: ' + t.trim()).join(' '));
+        if (s.note) parts.push('Notes: ' + s.note);
+        return parts.join(' ').slice(0, 1500);
     }
 
     // ---------- flow engine: one question per screen, every step saved ----------
@@ -745,6 +815,7 @@
                 };
                 btn.addEventListener('click', () => inspire({
                     label: () => draftLabel(state),
+                    context: () => draftContext(state, def),
                     attached: () => state.spark || null,
                     combine(spark) { state.spark = spark; ctx.save(); note(); },
                 }));
@@ -2009,6 +2080,8 @@
         $('[data-inspire]', el).setAttribute('aria-pressed', !!i.spark);
         $('[data-inspire]', el).addEventListener('click', () => inspire({
             label: () => i.title,
+            context: () => [i.job, labFields(i).description].filter(Boolean).join(' '),
+            parentId: i.id,
             attached: () => i.spark || null,
             combine(spark) { i.spark = spark; putIdea(i); ideaPage(i.id); },
         }));
