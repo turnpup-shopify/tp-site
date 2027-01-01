@@ -18,7 +18,7 @@
             --sk-border: rgba(255, 255, 255, 0.25);
             --sk-accent: #c98bff;
             --sk-accent-soft: rgba(27, 16, 117, 0.35);
-            --sk-max: 1600px;
+            --sk-max: 1280px;
             min-height: 100vh;
             background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
             background-size: 400% 400%;
@@ -41,88 +41,107 @@
             color: #ffffff;
         }
 
-        h1 { font-size: 40px; margin: 24px 0 4px; }
+        body.lab .sk-main { padding-bottom: 96px; }
+        h1 { font-size: 44px; margin: 32px 0 4px; letter-spacing: -0.5px; }
 
         .lab-toolbar {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 8px 12px;
-            margin: 20px 0;
+            gap: 10px 12px;
+            margin: 20px 0 28px;
         }
         .lab-btn, #categoryFilter {
-            padding: 10px 16px;
-            border: none;
+            height: 42px;
+            padding: 0 16px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
             border-radius: 10px;
             color: #ffffff;
             font: inherit;
-            font-size: 16px;
+            font-size: 15px;
             cursor: pointer;
         }
         .lab-btn { background: #1b1075; }
-        #categoryFilter { background: #6b1b75; text-transform: capitalize; }
-        .lab-btn:hover, #categoryFilter:hover { background: #ffffff; color: #000000; }
+        #categoryFilter { background: rgba(27, 16, 117, 0.55); text-transform: capitalize; }
+        .lab-btn:hover, #categoryFilter:hover { background: #ffffff; color: #1b1075; }
         .lab-hint { font-size: 14px; }
 
+        /* even grid: every card the same width, rows line up */
+        .lab-ideas, .lab-remix {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            align-items: start;
+            gap: 10px;
+        }
         .lab-remix {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: flex-start;
-            gap: 6px 20px;
-            margin-bottom: 28px;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            margin-bottom: 32px;
         }
         .lab-remix[hidden] { display: none; }
-        .lab-remix .lab-idea { background: #2f1bc2; }
 
-        .lab-ideas {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: flex-start;
-            gap: 6px 20px;
-        }
         .lab-idea {
-            max-width: 560px;
-            border: 1px solid #c98bff;
-            border-radius: 6px;
-            background: #222222;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            background: rgba(22, 22, 26, 0.9);
             color: #ffffff;
+            transition: border-color 0.15s ease;
             -webkit-user-select: none;
             user-select: none;
             -webkit-touch-callout: none;
         }
-        /* badge, title, link and score flow inline so long titles wrap like normal text */
+        .lab-idea:hover, .lab-idea:has(.lab-idea-detail:not([hidden])) { border-color: #c98bff; }
+        .lab-remix .lab-idea { background: #2f1bc2; border-color: rgba(255, 255, 255, 0.3); }
+        .lab-remix .lab-title { font-size: 17px; }
+
         .lab-idea-head {
-            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 12px 14px;
             cursor: pointer;
         }
-        .lab-idea-head .sk-tag {
-            display: inline-block;
-            margin-right: 8px;
-            background: #c98bff;
-            color: #1b1075;
-            vertical-align: 1px;
+        .lab-category {
+            color: #c98bff;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
         }
-        .lab-idea-head a { margin-left: 6px; color: #ffffff; text-decoration: none; }
-        .lab-score { margin-left: 8px; color: #c98bff; white-space: nowrap; }
+        .lab-remix .lab-category { color: #e2c6ff; }
+        .lab-title { font-size: 15px; line-height: 1.35; }
+        .lab-title a { margin-left: 6px; color: #c98bff; text-decoration: none; }
+
         .lab-idea-detail {
-            padding: 0 10px 10px;
+            padding: 0 14px 14px;
             font-size: 14px;
-            color: #dddddd;
+            line-height: 1.45;
+            color: #d6d6dc;
         }
-        .lab-idea-detail p { margin: 0 0 8px; }
+        .lab-idea-detail p { margin: 0 0 10px; }
         .lab-chips {
             display: flex;
             flex-wrap: wrap;
             gap: 6px;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
         .lab-chip {
             padding: 2px 8px;
-            border: 1px solid #c98bff;
+            border: 1px solid rgba(201, 139, 255, 0.6);
             border-radius: 10px;
             color: #eeeeee;
+            font-size: 13px;
         }
-        .lab-scores { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: #aaaaaa; }
+        .lab-scores {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 4px 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 12px;
+            color: #9a9aa6;
+        }
+        .lab-total { color: #c98bff; font-size: 14px; font-weight: 600; }
 
         #rowMenu {
             position: fixed;
@@ -231,11 +250,11 @@
             var mechanisms = row.mechanisms ? row.mechanisms.split(' + ') : [];
             var html = '<div class="lab-idea" data-row-id="' + esc(idOf(row)) + '">';
             html += '<div class="lab-idea-head">';
-            if (row.classification) { html += '<span class="sk-tag">' + esc(row.classification) + '</span>'; }
-            html += '<span>' + esc(row.A) + '</span>';
+            if (row.classification) { html += '<span class="lab-category">' + esc(row.classification) + '</span>'; }
+            html += '<span class="lab-title">' + esc(row.A);
             if (row.links) { html += '<a href="' + esc(row.links) + '" target="_blank" rel="noopener noreferrer">&#8599;</a>'; }
-            if (row.total) { html += '<span class="lab-score">' + esc(row.total) + '/15</span>'; }
-            html += '</div>';
+            html += '</span></div>';
+            // score lives in the details so the list reads as ideas, not rankings
             if (row.description || mechanisms.length || row.total) {
                 html += '<div class="lab-idea-detail" hidden>';
                 if (row.description) { html += '<p>' + esc(row.description) + '</p>'; }
@@ -244,8 +263,10 @@
                         return '<span class="lab-chip">' + esc(m) + '</span>';
                     }).join('') + '</div>';
                 }
-                html += '<div class="lab-scores">' + SCORES.map(function (s) {
-                    return '<span>' + s + ' ' + esc(row[s] || '–') + '/3</span>';
+                html += '<div class="lab-scores">';
+                if (row.total) { html += '<span class="lab-total">' + esc(row.total) + '/15</span>'; }
+                html += SCORES.map(function (s) {
+                    return '<span>' + s + ' ' + esc(row[s] || '–') + '</span>';
                 }).join('') + '</div>';
                 html += '</div>';
             }
