@@ -51,8 +51,9 @@
             gap: 10px 12px;
             margin: 20px 0 28px;
         }
-        .lab-btn, #categoryFilter {
+        .lab-btn {
             height: 42px;
+            white-space: nowrap;
             padding: 0 16px;
             border: 1px solid rgba(255, 255, 255, 0.35);
             border-radius: 10px;
@@ -62,8 +63,7 @@
             cursor: pointer;
         }
         .lab-btn { background: #1b1075; }
-        #categoryFilter { background: rgba(27, 16, 117, 0.55); text-transform: capitalize; }
-        .lab-btn:hover, #categoryFilter:hover { background: #ffffff; color: #1b1075; }
+        .lab-btn:hover { background: #ffffff; color: #1b1075; }
         .lab-hint { font-size: 14px; }
 
         /* even grid: every card the same width, rows line up */
@@ -232,19 +232,38 @@
             margin: 8px 0 6px;
         }
         #search { flex: 1 1 220px; width: auto; height: 42px; }
+        /* custom arrow with room reserved for it, so long labels cut off with … instead of running under it */
         .lab-filters select {
+            -webkit-appearance: none;
+            appearance: none;
+            box-sizing: border-box;
             height: 42px;
+            min-width: 0;
             max-width: 100%;
-            padding: 0 12px;
+            padding: 0 38px 0 14px;
             border: 1px solid rgba(255, 255, 255, 0.35);
             border-radius: 10px;
-            background: rgba(27, 16, 117, 0.55);
+            background-color: rgba(27, 16, 117, 0.55);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
             color: #ffffff;
             font: inherit;
             font-size: 15px;
+            line-height: 40px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
             cursor: pointer;
         }
-        #mechanismFilter { max-width: 260px; }
+        .lab-filters select:hover, .lab-filters select:focus { border-color: #ffffff; outline: none; }
+        .lab-filters select option { background: #1b1075; color: #ffffff; }
+        #categoryFilter { text-transform: capitalize; }
+        #mechanismFilter { width: 280px; }
+        @media (max-width: 640px) {
+            .lab-filters select, #mechanismFilter { flex: 1 1 calc(50% - 5px); width: auto; }
+            #starredToggle { flex: 1 1 100%; }
+        }
         .lab-filters + .lab-hint { margin: 0 0 18px; }
 
         button.lab-chip { background: transparent; font: inherit; font-size: 13px; cursor: pointer; }
