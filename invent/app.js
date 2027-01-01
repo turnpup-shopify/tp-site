@@ -457,7 +457,7 @@
 
     function ideaTile(i) {
         const img = i.sketch ? `<img data-blob="${esc(i.sketch)}" alt="">` : `<div class="tile-ph">${esc(i.source || methodName(i.method))}</div>`;
-        return `<a class="tile" href="#/idea/${esc(i.id)}">${img}<span class="tile-title">${esc(i.title)}</span>
+        return `<a class="tile" href="#/idea/${esc(i.id)}">${img}<span class="tile-title">${i.starred ? '<span class="star" aria-label="Starred">★</span> ' : ''}${esc(i.title)}</span>
             <span class="tile-meta">${esc(methodName(i.method))}${i.status != 'new' ? ' · ' + esc(STATUS[i.status]) : ''}</span></a>`;
     }
 
@@ -576,20 +576,38 @@
                 riffs = data.concepts || [];
                 riffEl.innerHTML = `<p class="section-label">Three riffs</p>` + riffs.map((c, n) => `<div class="riff-card">
                     <strong>${esc(c.name)}</strong><p>${esc(c.pitch)}</p><p class="sub">${esc(c.how)}</p><p class="sub">Buyer: ${esc(c.buyer)}</p>
-                    <button type="button" class="btn small" data-keep="${n}">Save as idea</button></div>`).join('');
+                    <div class="row"><button type="button" class="btn small" data-star-riff="${n}" aria-pressed="false">☆ Star</button>
+                    <button type="button" class="btn small" data-keep="${n}">Save and open</button></div></div>`).join('');
                 riffEl.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
             }).catch(err => {
                 if (spark === shown) riffEl.innerHTML = `<p class="empty">Couldn’t riff: ${esc(err.message)}</p>`;
             }).finally(() => riffBtn.removeAttribute('aria-disabled'));
         });
+        // a riff becomes an idea once, whether it's starred, opened, or both
+        function riffIdea(n) {
+            const c = riffs[n];
+            if (!c.savedId || !getIdea(c.savedId)) {
+                c.savedId = addIdea({
+                    title: c.name.slice(0, 60), method: 'riff', source: opts.label(), job: c.pitch,
+                    note: c.how + '\nBuyer: ' + c.buyer, spark: shown, parentId: opts.parentId || null,
+                }).id;
+            }
+            return getIdea(c.savedId);
+        }
         riffEl.addEventListener('click', e => {
+            const star = e.target.closest('[data-star-riff]');
+            if (star) {
+                const idea = riffIdea(+star.dataset.starRiff);
+                idea.starred = !idea.starred;
+                putIdea(idea);
+                star.setAttribute('aria-pressed', idea.starred);
+                star.textContent = idea.starred ? '★ Starred' : '☆ Star';
+                toast(idea.starred ? 'Starred and saved to your ideas.' : 'Unstarred. It’s still in your ideas.');
+                return;
+            }
             const b = e.target.closest('[data-keep]');
             if (!b) return;
-            const c = riffs[+b.dataset.keep];
-            const idea = addIdea({
-                title: c.name.slice(0, 60), method: 'riff', source: opts.label(), job: c.pitch,
-                note: c.how + '\nBuyer: ' + c.buyer, spark: shown, parentId: opts.parentId || null,
-            });
+            const idea = riffIdea(+b.dataset.keep);
             dlg.close();
             location.hash = '#/saved/' + idea.id;
         });
@@ -2025,6 +2043,7 @@
             ${row(METHODS[5])}
             <p class="section-label">Saved</p>
             <div class="row"><a class="btn" href="#/ideas">Your ideas (${list.filter(i => i.status != 'dropped').length})</a>
+                <a class="btn" href="#/ideas?f=starred">★ Starred (${list.filter(i => i.starred && i.status != 'dropped').length})</a>
                 <a class="btn" href="#/ideas?f=keep">Prototype list (${keep})</a></div>
         </section>`);
         $('[data-theme]', el).addEventListener('click', e => {
@@ -2038,8 +2057,8 @@
 
     function ideasPage(filter) {
         const all = ideas();
-        const tabs = [['all', 'All'], ['new', 'New'], ['keep', 'Prototype list'], ['rework', 'Rework'], ['dropped', 'Archive']];
-        const match = f => i => f == 'all' ? i.status != 'dropped' : i.status == f;
+        const tabs = [['all', 'All'], ['starred', '★ Starred'], ['new', 'New'], ['keep', 'Prototype list'], ['rework', 'Rework'], ['dropped', 'Archive']];
+        const match = f => i => f == 'all' ? i.status != 'dropped' : f == 'starred' ? i.starred && i.status != 'dropped' : i.status == f;
         const list = all.filter(match(filter));
         page(`<section>
             <div class="top"><a class="quit" href="#/" aria-label="All methods">←</a><span class="progress">Ideas</span></div>
@@ -2060,6 +2079,18 @@
             : '<div class="row"><button type="button" class="btn" data-lab>Send to The Lab</button></div>';
     }
 
+    const starButton = i => `<button type="button" class="btn star-btn" data-star aria-pressed="${!!i.starred}">${i.starred ? '★ Starred' : '☆ Star'}</button>`;
+
+    function bindStar(el, i) {
+        const b = $('[data-star]', el);
+        b.addEventListener('click', () => {
+            i.starred = !i.starred;
+            putIdea(i);
+            b.setAttribute('aria-pressed', i.starred);
+            b.textContent = i.starred ? '★ Starred' : '☆ Star';
+        });
+    }
+
     function bindLab(el, i, rerender) {
         const b = $('[data-lab]', el);
         if (b) b.addEventListener('click', () => sendToLab(i, rerender));
@@ -2071,7 +2102,7 @@
         const el = page(`<section>
             <div class="top"><a class="quit" href="#/ideas" aria-label="All ideas">←</a><span class="progress">${esc(methodName(i.method))} · ${new Date(i.createdAt).toLocaleDateString()}</span></div>
             <h1 class="q">${esc(i.title)}</h1>
-            <p><span class="status">${esc(STATUS[i.status])}</span></p>
+            <div class="title-row"><span class="status">${esc(STATUS[i.status])}</span>${starButton(i)}</div>
             ${ideaFacts(i)}
             ${ideaActions(i)}
             ${labButton(i)}
@@ -2086,6 +2117,7 @@
             combine(spark) { i.spark = spark; putIdea(i); ideaPage(i.id); },
         }));
         bindLab(el, i, () => ideaPage(i.id));
+        bindStar(el, i);
         $('[data-archive]', el).addEventListener('click', () => {
             i.status = i.status == 'dropped' ? (i.check && i.check.result != 'dropped' ? i.check.result : 'new') : 'dropped';
             putIdea(i);
@@ -2103,6 +2135,7 @@
         const el = page(`<section>
             <div class="top"><a class="quit" href="#/" aria-label="All methods">←</a><span class="progress">Saved</span></div>
             <h1 class="q">Saved: ${esc(i.title)}</h1>
+            <div class="title-row">${starButton(i)}</div>
             ${ideaFacts(i)}
             ${next}
             ${labButton(i)}
@@ -2112,6 +2145,7 @@
             <div class="examples">${EXAMPLES.map(x => `<div class="example"><strong>${esc(x.source)}</strong><span>${esc(x.does)}</span><span>→ ${esc(x.job)}</span></div>`).join('')}</div>
         </section>`);
         bindLab(el, i, () => savedPage(i.id));
+        bindStar(el, i);
     }
 
     // ---------- router ----------

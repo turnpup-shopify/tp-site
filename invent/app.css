@@ -475,6 +475,11 @@ details.history li { margin-bottom: 8px; }
 }
 .tile-title { font-weight: 700; line-height: 1.25; }
 .tile-meta { color: var(--sk-muted); font-size: 13px; }
+.star { color: #e0a100; }
+.title-row { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+.star-btn { min-height: 40px; padding: 0 14px; font-size: 15px; }
+.btn.star-btn[aria-pressed="true"], .riff-card [data-star-riff][aria-pressed="true"] { border-color: #e0a100; background: transparent; color: var(--sk-text); }
+.riff-card .row { margin: 8px 0 0; }
 .tabs { display: flex; gap: 8px; margin: 0 0 16px; overflow-x: auto; padding-bottom: 4px; }
 .tabs a { flex: 0 0 auto; }
 .tabs a[aria-current="true"] { border-color: var(--sk-accent); background: var(--sk-accent); color: var(--sk-bg); }
