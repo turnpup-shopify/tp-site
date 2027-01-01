@@ -94,13 +94,30 @@
         .lab-remix .lab-idea { background: #2f1bc2; border-color: rgba(255, 255, 255, 0.3); }
         .lab-remix .lab-title { font-size: 17px; }
 
+        .lab-idea { position: relative; }
         .lab-idea-head {
             display: flex;
             flex-direction: column;
             gap: 4px;
-            padding: 12px 14px;
+            padding: 12px 48px 12px 14px;
             cursor: pointer;
         }
+        /* opens the same menu as a long press or right-click */
+        .lab-more {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 40px;
+            height: 40px;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 20px;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .lab-more:hover, .lab-more:focus-visible { background: rgba(255, 255, 255, 0.15); color: #ffffff; }
         .lab-category {
             color: #c98bff;
             font-size: 11px;
@@ -270,7 +287,6 @@
         button.lab-chip { background: transparent; font: inherit; font-size: 13px; cursor: pointer; }
         button.lab-chip:hover { background: rgba(201, 139, 255, 0.25); }
         .lab-star { color: #ffd479; }
-        .lab-card-actions { display: flex; gap: 8px; margin-top: 10px; }
 
         /* Invent modal: full screen on phones, a tall card on wider screens */
         .lab-modal {
@@ -365,7 +381,7 @@
             </select>
             <button type="button" class="lab-btn" id="starredToggle" aria-pressed="false">&#9733; Shortlist</button>
         </div>
-        <p class="sk-muted lab-hint">Tap an idea for details · tap a mechanism to see every idea using it · hold for more</p>
+        <p class="sk-muted lab-hint">Tap an idea for details · tap a mechanism to see every idea using it · &#8943;, hold or right-click for actions</p>
 
         <div class="lab-ideas" id="ideas"></div>
     </main>
@@ -476,6 +492,7 @@
             html += '<span class="lab-title">' + esc(row.A);
             if (row.links) { html += '<a href="' + esc(row.links) + '" target="_blank" rel="noopener noreferrer">&#8599;</a>'; }
             html += '</span></div>';
+            html += '<button type="button" class="lab-more" data-more aria-label="Actions for this idea" aria-haspopup="menu">&#8943;</button>';
             // score lives in the details so the list reads as ideas, not rankings
             html += '<div class="lab-idea-detail" hidden>';
             if (row.description) { html += '<p>' + esc(row.description) + '</p>'; }
@@ -489,10 +506,6 @@
                     return '<span>' + s + ' ' + esc(row[s] || '–') + '</span>';
                 }).join('') + '</div>';
             }
-            html += '<div class="lab-card-actions">' +
-                '<button type="button" class="lab-btn small" data-card-action="star">' + (row.starred ? '&#9733; Shortlisted' : '&#9734; Shortlist') + '</button>' +
-                '<button type="button" class="lab-btn small" data-card-action="remix">Remix with this</button>' +
-            '</div>';
             return html + '</div></div>';
         }
 
@@ -552,12 +565,10 @@
             }
             var chip = e.target.closest('[data-mechanism]');
             if (chip) { showMechanism(chip.getAttribute('data-mechanism')); return; }
-            var cardAction = e.target.closest('[data-card-action]');
-            if (cardAction) {
-                var row = rowById(cardAction.closest('.lab-idea').getAttribute('data-row-id'));
-                if (!row) { return; }
-                if (cardAction.getAttribute('data-card-action') == 'star') { toggleStar(row); }
-                else { showRemix(row); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+            var more = e.target.closest('[data-more]');
+            if (more) {
+                var rect = more.getBoundingClientRect();
+                openMenu(more.closest('.lab-idea').getAttribute('data-row-id'), rect.right - 200, rect.bottom + 4);
             }
         });
 
@@ -776,8 +787,14 @@
             }
             if (!e.target.closest('#rowMenu')) { closeMenu(); }
         }, true);
+        // right-click opens the menu too, so every action has one home on desktop and phone
         document.addEventListener('contextmenu', function (e) {
-            if (e.target.closest('.lab-idea')) { e.preventDefault(); }
+            var idea = e.target.closest('.lab-idea');
+            if (!idea) { return; }
+            e.preventDefault();
+            clearTimeout(pressTimer);
+            pressTimer = null;
+            openMenu(idea.getAttribute('data-row-id'), e.clientX, e.clientY);
         });
         document.addEventListener('keydown', function (e) { if (e.key == 'Escape') { closeMenu(); } });
         window.addEventListener('scroll', closeMenu);
