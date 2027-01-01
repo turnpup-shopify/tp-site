@@ -180,6 +180,77 @@
             background: #ffffff;
             color: #1b1075;
         }
+        /* remix prompts, spark, add form */
+        .lab-panel {
+            margin-bottom: 24px;
+            padding: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 14px;
+            background: rgba(27, 16, 117, 0.85);
+        }
+        .lab-panel[hidden], .lab-remix-wrap[hidden] { display: none; }
+        .lab-remix-wrap { margin-bottom: 32px; }
+        .lab-remix-wrap .lab-panel { margin-bottom: 10px; }
+        .lab-eyebrow {
+            margin: 0 0 8px;
+            color: #e2c6ff;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+        .lab-prompt { margin: 0 0 6px; font-size: 20px; line-height: 1.35; }
+        .lab-prompt em { color: #e2c6ff; font-style: normal; }
+        .lab-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+        .lab-btn.small { height: 34px; padding: 0 12px; font-size: 14px; }
+        .lab-btn.light { background: #ffffff; color: #1b1075; }
+        .lab-btn.light:hover { background: #e2c6ff; }
+        .lab-btn[aria-pressed="true"] { background: #ffffff; color: #1b1075; }
+
+        .lab-add { display: grid; gap: 10px; max-width: 640px; }
+        .lab-add label { display: grid; gap: 4px; font-size: 13px; color: #e2c6ff; }
+        .lab-add input, .lab-add textarea, #search {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 10px;
+            background: rgba(22, 22, 26, 0.85);
+            color: #ffffff;
+            font: inherit;
+            font-size: 15px;
+        }
+        .lab-add textarea { min-height: 70px; resize: vertical; }
+        .lab-add-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 640px) { .lab-add-row { grid-template-columns: 1fr; } }
+
+        .lab-filters {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 10px;
+            margin: 8px 0 6px;
+        }
+        #search { flex: 1 1 220px; width: auto; height: 42px; }
+        .lab-filters select {
+            height: 42px;
+            max-width: 100%;
+            padding: 0 12px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 10px;
+            background: rgba(27, 16, 117, 0.55);
+            color: #ffffff;
+            font: inherit;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        #mechanismFilter { max-width: 260px; }
+        .lab-filters + .lab-hint { margin: 0 0 18px; }
+
+        button.lab-chip { background: transparent; font: inherit; font-size: 13px; cursor: pointer; }
+        button.lab-chip:hover { background: rgba(201, 139, 255, 0.25); }
+        .lab-star { color: #ffd479; }
+        .lab-card-actions { display: flex; gap: 8px; margin-top: 10px; }
     </style>
 </head>
 <body class="sk lab">
@@ -190,12 +261,49 @@
         <p class="sk-muted" id="labCount">Loading ideas…</p>
 
         <div class="lab-toolbar">
-            <button type="button" class="lab-btn" id="remixBtn">Generate random ideas</button>
-            <select id="categoryFilter"><option value="">All categories</option></select>
-            <span class="sk-muted lab-hint">Tap an idea for details · hold for more</span>
+            <button type="button" class="lab-btn" id="remixBtn">Remix two ideas</button>
+            <button type="button" class="lab-btn" id="sparkBtn">Spark a prompt</button>
+            <button type="button" class="lab-btn light" id="addBtn">+ Add idea</button>
         </div>
 
-        <div class="lab-remix" id="remix" hidden></div>
+        <div class="lab-panel" id="spark" hidden></div>
+        <div class="lab-remix-wrap" id="remix" hidden></div>
+
+        <form class="lab-panel lab-add" id="addForm" hidden>
+            <p class="lab-eyebrow">New idea</p>
+            <label>Idea <input name="A" required autocomplete="off" placeholder="Name – one-line gloss"></label>
+            <label>Description <textarea name="description" placeholder="What it is, who pays, why it spreads"></textarea></label>
+            <div class="lab-add-row">
+                <label>Category <input name="classification" list="categoryList" autocomplete="off"></label>
+                <label>Mechanisms <input name="mechanisms" list="mechanismList" autocomplete="off" placeholder="Join several with ' + '"></label>
+            </div>
+            <label>Link (optional) <input name="links" type="url" placeholder="https://"></label>
+            <div class="lab-actions">
+                <button type="submit" class="lab-btn light small">Save to sheet</button>
+                <button type="button" class="lab-btn small" id="addCancel">Cancel</button>
+            </div>
+            <datalist id="categoryList"></datalist>
+            <datalist id="mechanismList"></datalist>
+        </form>
+
+        <div class="lab-filters">
+            <input type="search" id="search" placeholder="Search ideas" autocomplete="off">
+            <select id="categoryFilter" aria-label="Category"><option value="">All categories</option></select>
+            <select id="mechanismFilter" aria-label="Mechanism"><option value="">All mechanisms</option></select>
+            <select id="sortBy" aria-label="Sort">
+                <option value="order">Sheet order</option>
+                <option value="newest">Newest first</option>
+                <option value="total">Top score</option>
+                <option value="make">Easiest to make</option>
+                <option value="unique">Most unique</option>
+                <option value="ship">Fastest to ship</option>
+                <option value="viral">Most viral</option>
+                <option value="solo">Most solo-friendly</option>
+            </select>
+            <button type="button" class="lab-btn" id="starredToggle" aria-pressed="false">&#9733; Shortlist</button>
+        </div>
+        <p class="sk-muted lab-hint">Tap an idea for details · tap a mechanism to see every idea using it · hold for more</p>
+
         <div class="lab-ideas" id="ideas"></div>
     </main>
 
@@ -203,8 +311,9 @@
     <edit-link href="https://docs.google.com/spreadsheets/d/19Rs2b44ADxxFFW9lIyA5DKeUKWUxBFgbkvtdddINEiI/edit"></edit-link>
 
     <div id="rowMenu" hidden>
-        <button type="button" data-action="edit">Edit in sheet</button>
+        <button type="button" data-action="star">Add to shortlist</button>
         <button type="button" data-action="remix">Remix with this</button>
+        <button type="button" data-action="edit">Edit in sheet</button>
         <button type="button" data-action="copy">Copy</button>
         <button type="button" data-action="share">Share</button>
         <button type="button" data-action="delete" class="danger">Delete</button>
@@ -216,22 +325,45 @@
     document.addEventListener('DOMContentLoaded', function () {
         var CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ_-BynalYhVxbIO2el50eN3TjHNZ9ZS0TRWbgYvkUSd15r8YZcNFhtBzQAzb5UUwGLZNspx9b6zDRd/pub?output=csv';
         var SHEET_URL = 'https://docs.google.com/spreadsheets/d/19Rs2b44ADxxFFW9lIyA5DKeUKWUxBFgbkvtdddINEiI/edit';
-        // Apps Script web app that deletes a row by its column A value (passcode is prompted, never stored in the repo)
+        // Apps Script web app (thelab/apps-script.gs): delete / add / star rows. The passcode is prompted, never stored in the repo.
         var API_URL = 'https://script.google.com/macros/s/AKfycbwVyuDdbWWvO2Yq4-WxUfLFaB87uhqvHBTskAIrhDx2OwUwfC5VrIWHNQYhpizU1bFxUw/exec';
         var SCORES = ['make', 'unique', 'ship', 'viral', 'solo'];
+        var CONSTRAINTS = [
+            'that you could launch in a weekend',
+            'that costs under $100 to start',
+            'for one neighbourhood',
+            'that runs with zero employees',
+            'that a 10-year-old would love',
+            'that works entirely over text message',
+            'for people who hate the internet',
+            'that gets better with every customer',
+            'that only happens once a month',
+            'that starts as a newsletter',
+            'that a local café could run',
+            'priced at $1',
+            'that brands would pay to be part of',
+            'that people would film and share'
+        ];
         var esc = SiteKit.escape;
 
         var rows = [];
         var ideasEl = document.querySelector('#ideas');
         var remixEl = document.querySelector('#remix');
+        var sparkEl = document.querySelector('#spark');
+        var addForm = document.querySelector('#addForm');
         var filterEl = document.querySelector('#categoryFilter');
+        var mechanismEl = document.querySelector('#mechanismFilter');
+        var sortEl = document.querySelector('#sortBy');
+        var searchEl = document.querySelector('#search');
+        var starredEl = document.querySelector('#starredToggle');
 
         // ---------- data ----------
 
-        // sheet columns: A idea, B link, C description, D mechanisms (" + "), E classification, F–K scores + total
+        // sheet columns: A idea, B link, C description, D mechanisms (" + "), E classification,
+        // F–K scores + total, then "starred" and "added" (created by the Apps Script when first used)
         SiteKit.sheet(CSV_URL).then(function (data) {
-            rows = applyPendingDeletes(data.slice());
-            fillCategories();
+            rows = applyPending(data.slice());
+            fillOptions();
             render();
         }).catch(function () {
             document.querySelector('#labCount').textContent = 'Couldn’t load the ideas sheet.';
@@ -239,81 +371,275 @@
 
         function idOf(row) { return row._cells[0] || ''; }
         function rowById(id) { return rows.find(function (r) { return idOf(r) === id; }); }
-        function category() { return filterEl.value; }
+        function mechanismsOf(row) { return row.mechanisms ? row.mechanisms.split(' + ').map(function (m) { return m.trim(); }).filter(Boolean) : []; }
+        function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+        function num(v) { var n = parseFloat(v); return isNaN(n) ? -1 : n; }
+
         function visibleRows() {
-            return rows.filter(function (r) { return !category() || r.classification == category(); });
+            var query = searchEl.value.trim().toLowerCase();
+            var list = rows.filter(function (r) {
+                if (filterEl.value && r.classification != filterEl.value) { return false; }
+                if (mechanismEl.value && mechanismsOf(r).indexOf(mechanismEl.value) == -1) { return false; }
+                if (starredEl.getAttribute('aria-pressed') == 'true' && !r.starred) { return false; }
+                if (query && [r.A, r.description, r.mechanisms, r.classification].join(' ').toLowerCase().indexOf(query) == -1) { return false; }
+                return true;
+            });
+            var sort = sortEl.value;
+            return list.sort(function (a, b) {
+                if (sort == 'order') { return a._row - b._row; }
+                if (sort == 'newest') { return b._row - a._row; }
+                return num(b[sort]) - num(a[sort]) || a._row - b._row;
+            });
         }
 
         // ---------- rendering ----------
 
         function card(row) {
-            var mechanisms = row.mechanisms ? row.mechanisms.split(' + ') : [];
+            var mechanisms = mechanismsOf(row);
             var html = '<div class="lab-idea" data-row-id="' + esc(idOf(row)) + '">';
             html += '<div class="lab-idea-head">';
-            if (row.classification) { html += '<span class="lab-category">' + esc(row.classification) + '</span>'; }
+            html += '<span class="lab-category">' + esc(row.classification || 'idea') +
+                (row.starred ? ' <span class="lab-star" title="On your shortlist">&#9733;</span>' : '') + '</span>';
             html += '<span class="lab-title">' + esc(row.A);
             if (row.links) { html += '<a href="' + esc(row.links) + '" target="_blank" rel="noopener noreferrer">&#8599;</a>'; }
             html += '</span></div>';
             // score lives in the details so the list reads as ideas, not rankings
-            if (row.description || mechanisms.length || row.total) {
-                html += '<div class="lab-idea-detail" hidden>';
-                if (row.description) { html += '<p>' + esc(row.description) + '</p>'; }
-                if (mechanisms.length) {
-                    html += '<div class="lab-chips">' + mechanisms.map(function (m) {
-                        return '<span class="lab-chip">' + esc(m) + '</span>';
-                    }).join('') + '</div>';
-                }
-                html += '<div class="lab-scores">';
-                if (row.total) { html += '<span class="lab-total">' + esc(row.total) + '/15</span>'; }
-                html += SCORES.map(function (s) {
+            html += '<div class="lab-idea-detail" hidden>';
+            if (row.description) { html += '<p>' + esc(row.description) + '</p>'; }
+            if (mechanisms.length) {
+                html += '<div class="lab-chips">' + mechanisms.map(function (m) {
+                    return '<button type="button" class="lab-chip" data-mechanism="' + esc(m) + '" title="See every idea using this">' + esc(m) + '</button>';
+                }).join('') + '</div>';
+            }
+            if (row.total) {
+                html += '<div class="lab-scores"><span class="lab-total">' + esc(row.total) + '/15</span>' + SCORES.map(function (s) {
                     return '<span>' + s + ' ' + esc(row[s] || '–') + '</span>';
                 }).join('') + '</div>';
-                html += '</div>';
             }
-            return html + '</div>';
+            html += '<div class="lab-card-actions">' +
+                '<button type="button" class="lab-btn small" data-card-action="star">' + (row.starred ? '&#9733; Shortlisted' : '&#9734; Shortlist') + '</button>' +
+                '<button type="button" class="lab-btn small" data-card-action="remix">Remix with this</button>' +
+            '</div>';
+            return html + '</div></div>';
         }
 
         function render() {
             var list = visibleRows();
-            ideasEl.innerHTML = list.map(card).join('');
-            document.querySelector('#labCount').textContent = category()
-                ? list.length + ' ' + category() + ' ideas of ' + rows.length
+            ideasEl.innerHTML = list.length ? list.map(card).join('') : '<p class="sk-muted">No ideas match these filters.</p>';
+            var filtered = list.length != rows.length;
+            document.querySelector('#labCount').textContent = filtered
+                ? 'Showing ' + list.length + ' of ' + rows.length + ' ideas.'
                 : rows.length + ' ideas, scored on make, unique, ship, viral and solo.';
         }
 
-        function fillCategories() {
-            var categories = [];
+        // categories and mechanisms for the filters, the add form and the spark prompts
+        var categories = [], mechanismCounts = {};
+        function fillOptions() {
+            categories = [];
+            mechanismCounts = {};
             rows.forEach(function (r) {
                 if (r.classification && categories.indexOf(r.classification) == -1) { categories.push(r.classification); }
+                mechanismsOf(r).forEach(function (m) { mechanismCounts[m] = (mechanismCounts[m] || 0) + 1; });
             });
-            categories.sort().forEach(function (c) {
-                filterEl.insertAdjacentHTML('beforeend', '<option value="' + esc(c) + '">' + esc(c) + '</option>');
-            });
+            categories.sort();
+            var mechanisms = Object.keys(mechanismCounts).sort(function (a, b) { return mechanismCounts[b] - mechanismCounts[a] || a.localeCompare(b); });
+            var keepCategory = filterEl.value, keepMechanism = mechanismEl.value;
+            filterEl.innerHTML = '<option value="">All categories</option>' + categories.map(function (c) {
+                return '<option value="' + esc(c) + '">' + esc(c) + '</option>';
+            }).join('');
+            mechanismEl.innerHTML = '<option value="">All mechanisms</option>' + mechanisms.map(function (m) {
+                return '<option value="' + esc(m) + '">' + esc(m) + ' (' + mechanismCounts[m] + ')</option>';
+            }).join('');
+            filterEl.value = keepCategory;
+            mechanismEl.value = keepMechanism;
+            document.querySelector('#categoryList').innerHTML = categories.map(function (c) { return '<option value="' + esc(c) + '">'; }).join('');
+            document.querySelector('#mechanismList').innerHTML = mechanisms.map(function (m) { return '<option value="' + esc(m) + '">'; }).join('');
         }
 
-        filterEl.addEventListener('change', render);
-
-        // tap an idea to expand its description, mechanisms and scores
-        document.addEventListener('click', function (e) {
-            var head = e.target.closest('.lab-idea-head');
-            if (!head || e.target.closest('a')) { return; }
-            var detail = head.nextElementSibling;
-            if (detail) { detail.hidden = !detail.hidden; }
+        [filterEl, mechanismEl, sortEl].forEach(function (el) { el.addEventListener('change', render); });
+        searchEl.addEventListener('input', render);
+        starredEl.addEventListener('click', function () {
+            starredEl.setAttribute('aria-pressed', starredEl.getAttribute('aria-pressed') != 'true');
+            render();
         });
 
-        // ---------- remix ----------
+        function showMechanism(m) {
+            mechanismEl.value = m;
+            render();
+            document.querySelector('.lab-filters').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        document.addEventListener('click', function (e) {
+            // tap an idea to expand its description, mechanisms and scores
+            var head = e.target.closest('.lab-idea-head');
+            if (head && !e.target.closest('a')) {
+                var detail = head.nextElementSibling;
+                if (detail) { detail.hidden = !detail.hidden; }
+                return;
+            }
+            var chip = e.target.closest('[data-mechanism]');
+            if (chip) { showMechanism(chip.getAttribute('data-mechanism')); return; }
+            var cardAction = e.target.closest('[data-card-action]');
+            if (cardAction) {
+                var row = rowById(cardAction.closest('.lab-idea').getAttribute('data-row-id'));
+                if (!row) { return; }
+                if (cardAction.getAttribute('data-card-action') == 'star') { toggleStar(row); }
+                else { showRemix(row); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+            }
+        });
+
+        // ---------- remix: two ideas + "what if" prompts from their mechanisms ----------
+
+        var lastRemix = null;
 
         function showRemix(pinned) {
             var pool = visibleRows().filter(function (r) { return r !== pinned; });
+            if (pool.length < 1) { pool = rows.filter(function (r) { return r !== pinned; }); }
             var picks = pinned ? [pinned] : [];
             while (picks.length < 2 && pool.length) {
                 picks.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
             }
-            remixEl.innerHTML = picks.map(card).join('');
-            remixEl.hidden = picks.length == 0;
+            if (picks.length < 2) { return; }
+            var a = picks[0], b = picks[1];
+            var mechA = pick(mechanismsOf(a)), mechB = pick(mechanismsOf(b));
+            lastRemix = { a: a, b: b, mechA: mechA, mechB: mechB };
+            var prompts = [];
+            if (mechB) { prompts.push('What if <em>' + esc(a.A) + '</em> worked like “' + esc(mechB) + '”?'); }
+            if (mechA) { prompts.push('What if <em>' + esc(b.A) + '</em> worked like “' + esc(mechA) + '”?'); }
+            prompts.push('What’s one idea that is both?');
+            remixEl.innerHTML =
+                '<div class="lab-panel">' +
+                    '<p class="lab-eyebrow">Remix</p>' +
+                    prompts.map(function (p) { return '<p class="lab-prompt">' + p + '</p>'; }).join('') +
+                    '<div class="lab-actions">' +
+                        '<button type="button" class="lab-btn light small" data-remix="save">Save an idea from this</button>' +
+                        '<button type="button" class="lab-btn small" data-remix="again">' + (pinned ? 'New partner' : 'Remix again') + '</button>' +
+                        '<button type="button" class="lab-btn small" data-remix="close">Close</button>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="lab-remix">' + card(a) + card(b) + '</div>';
+            remixEl.hidden = false;
+            remixEl.setAttribute('data-pinned', pinned ? idOf(pinned) : '');
         }
 
+        remixEl.addEventListener('click', function (e) {
+            var button = e.target.closest('[data-remix]');
+            if (!button) { return; }
+            var what = button.getAttribute('data-remix');
+            if (what == 'close') { remixEl.hidden = true; }
+            else if (what == 'again') { showRemix(rowById(remixEl.getAttribute('data-pinned')) || null); }
+            else if (what == 'save' && lastRemix) {
+                openAddForm({
+                    description: 'Remix of “' + lastRemix.a.A + '” + “' + lastRemix.b.A + '”',
+                    mechanisms: [lastRemix.mechA, lastRemix.mechB].filter(Boolean).join(' + ')
+                });
+            }
+        });
+
         document.querySelector('#remixBtn').addEventListener('click', function () { showRemix(null); });
+
+        // ---------- spark: random category + mechanism + constraint ----------
+
+        var lastSpark = null;
+
+        function showSpark() {
+            var mechanisms = Object.keys(mechanismCounts);
+            if (!mechanisms.length) { return; }
+            lastSpark = { category: pick(categories) || 'new', mechanism: pick(mechanisms), constraint: pick(CONSTRAINTS) };
+            sparkEl.innerHTML =
+                '<p class="lab-eyebrow">Prompt</p>' +
+                '<p class="lab-prompt">A <em>' + esc(lastSpark.category) + '</em> idea built on “' + esc(lastSpark.mechanism) + '”, ' + esc(lastSpark.constraint) + '.</p>' +
+                '<div class="lab-actions">' +
+                    '<button type="button" class="lab-btn light small" data-spark="save">Save an idea from this</button>' +
+                    '<button type="button" class="lab-btn small" data-spark="again">Shuffle</button>' +
+                    '<button type="button" class="lab-btn small" data-spark="examples">Ideas using this mechanism (' + mechanismCounts[lastSpark.mechanism] + ')</button>' +
+                    '<button type="button" class="lab-btn small" data-spark="close">Close</button>' +
+                '</div>';
+            sparkEl.hidden = false;
+        }
+
+        sparkEl.addEventListener('click', function (e) {
+            var button = e.target.closest('[data-spark]');
+            if (!button) { return; }
+            var what = button.getAttribute('data-spark');
+            if (what == 'close') { sparkEl.hidden = true; }
+            else if (what == 'again') { showSpark(); }
+            else if (what == 'examples') { showMechanism(lastSpark.mechanism); }
+            else if (what == 'save') {
+                openAddForm({ classification: lastSpark.category, mechanisms: lastSpark.mechanism, description: 'Prompt: ' + lastSpark.constraint });
+            }
+        });
+
+        document.querySelector('#sparkBtn').addEventListener('click', showSpark);
+
+        // ---------- add an idea ----------
+
+        function openAddForm(prefill) {
+            addForm.reset();
+            Object.keys(prefill || {}).forEach(function (name) { addForm.elements[name].value = prefill[name]; });
+            addForm.hidden = false;
+            addForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            addForm.elements.A.focus({ preventScroll: true });
+        }
+
+        document.querySelector('#addBtn').addEventListener('click', function () { openAddForm({}); });
+        document.querySelector('#addCancel').addEventListener('click', function () { addForm.hidden = true; });
+
+        addForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var fields = {};
+            ['A', 'description', 'classification', 'mechanisms', 'links'].forEach(function (name) {
+                fields[name] = addForm.elements[name].value.trim();
+            });
+            if (!fields.A) { return; }
+            // delete finds rows by column A, so ideas must stay unique
+            if (rows.some(function (r) { return r.A.toLowerCase() === fields.A.toLowerCase(); })) {
+                alert('That idea is already in the sheet.');
+                return;
+            }
+            var submit = addForm.querySelector('[type="submit"]');
+            submit.disabled = true;
+            callApi({ action: 'add', idea: fields }).then(function (data) {
+                if (!data) { return; }
+                var row = makeRow(fields, data.row || rows.length + 2);
+                rows.push(row);
+                remember({ type: 'add', id: fields.A, fields: fields, row: row._row });
+                fillOptions();
+                render();
+                addForm.hidden = true;
+                toast('Added to the sheet');
+            }).catch(function (err) {
+                apiFailed('Add', err);
+            }).finally(function () {
+                submit.disabled = false;
+            });
+        });
+
+        // a row object shaped like SiteKit.sheet() rows, for ideas added from this page
+        function makeRow(fields, rowNumber) {
+            var row = { _row: rowNumber, _cells: [fields.A], starred: '', total: '' };
+            ['A', 'links', 'description', 'mechanisms', 'classification'].forEach(function (name) { row[name] = fields[name] || ''; });
+            SCORES.forEach(function (s) { row[s] = ''; });
+            return row;
+        }
+
+        // ---------- shortlist ----------
+
+        function toggleStar(row) {
+            var starred = !row.starred;
+            callApi({ action: 'star', starId: idOf(row), starred: starred }).then(function (data) {
+                if (!data) { return; }
+                row.starred = starred ? 'yes' : '';
+                remember({ type: 'star', id: idOf(row), starred: starred });
+                render();
+                if (!remixEl.hidden && lastRemix) {
+                    remixEl.querySelector('.lab-remix').innerHTML = card(lastRemix.a) + card(lastRemix.b);
+                }
+                toast(starred ? 'Added to shortlist' : 'Removed from shortlist');
+            }).catch(function (err) {
+                apiFailed('Shortlist', err);
+            });
+        }
 
         // ---------- long press menu ----------
 
@@ -322,7 +648,7 @@
 
         document.addEventListener('pointerdown', function (e) {
             var idea = e.target.closest('.lab-idea');
-            if (!idea || e.button > 0) { return; }
+            if (!idea || e.button > 0 || e.target.closest('button')) { return; }
             pressStart = { x: e.clientX, y: e.clientY };
             pressTimer = setTimeout(function () {
                 pressTimer = null;
@@ -356,8 +682,10 @@
         window.addEventListener('scroll', closeMenu);
 
         function openMenu(id, x, y) {
+            var row = rowById(id);
             menuId = id;
             menu.querySelector('[data-action="share"]').hidden = !navigator.share;
+            menu.querySelector('[data-action="star"]').textContent = row && row.starred ? 'Remove from shortlist' : 'Add to shortlist';
             menu.hidden = false;
             menu.style.left = Math.max(8, Math.min(x, window.innerWidth - menu.offsetWidth - 8)) + 'px';
             menu.style.top = Math.max(8, Math.min(y, window.innerHeight - menu.offsetHeight - 8)) + 'px';
@@ -376,6 +704,8 @@
             } else if (action == 'remix') {
                 showRemix(row);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (action == 'star') {
+                toggleStar(row);
             } else if (action == 'copy') {
                 navigator.clipboard.writeText(ideaAsText(row)).then(function () { toast('Copied'); });
             } else if (action == 'share') {
@@ -403,7 +733,7 @@
             setTimeout(function () { el.hidden = true; }, 1600);
         }
 
-        // ---------- delete ----------
+        // ---------- sheet writes (Apps Script) ----------
 
         function getSecret() {
             var secret = null;
@@ -415,36 +745,47 @@
             return secret;
         }
 
-        // resolves to the deleted sheet row number, or false if no passcode was given
-        function deleteRow(id) {
+        // resolves to the script's JSON reply, or null if no passcode was given.
+        // Delete sends { secret, id }; add and star send an action and never an "id",
+        // so an older delete-only script answers "missing id" instead of deleting anything.
+        function callApi(payload) {
             var secret = getSecret();
-            if (!secret) { return Promise.resolve(false); }
+            if (!secret) { return Promise.resolve(null); }
+            payload.secret = secret;
             // text/plain avoids a CORS preflight, which Apps Script can't answer
             return fetch(API_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ secret: secret, id: id })
+                body: JSON.stringify(payload)
             }).then(function (res) { return res.json(); }).then(function (data) {
                 if (data.error === 'unauthorized') { try { sessionStorage.removeItem('sheetSecret'); } catch (e) {} }
                 if (!data.ok) { throw new Error(data.error || 'unknown error'); }
-                return data.deletedRow;
+                return data;
             });
+        }
+
+        function apiFailed(what, err) {
+            var message = err.message;
+            if (what != 'Delete' && (message == 'missing id' || message == 'unknown action')) {
+                message = 'the Apps Script doesn’t support this yet. Paste in thelab/apps-script.gs and redeploy.';
+            }
+            alert(what + ' failed: ' + message);
         }
 
         function deleteIdea(row) {
             var id = idOf(row);
             if (!confirm('Delete “' + row.A + '”?\nThis removes it from the sheet.')) { return; }
-            deleteRow(id).then(function (deletedRow) {
-                if (deletedRow === false) { return; }
-                rememberDelete(id, deletedRow);
-                removeRow(id, deletedRow);
+            callApi({ id: id }).then(function (data) {
+                if (!data) { return; }
+                remember({ type: 'delete', id: id, row: data.deletedRow });
+                removeRow(id, data.deletedRow);
                 render();
                 remixEl.querySelectorAll('.lab-idea').forEach(function (el) {
                     if (el.getAttribute('data-row-id') === id) { el.remove(); }
                 });
                 toast('Deleted');
             }).catch(function (err) {
-                alert('Delete failed: ' + err.message);
+                apiFailed('Delete', err);
             });
         }
 
@@ -456,9 +797,9 @@
             }
         }
 
-        // The published CSV can lag the sheet by a few minutes, so a refresh right after a delete
-        // could bring the row back. Remember recent deletes and re-apply them until the CSV catches up.
-        var PENDING_KEY = 'labPendingDeletes';
+        // The published CSV can lag the sheet by a few minutes, so a refresh right after a change
+        // could undo it on screen. Remember recent changes and re-apply them until the CSV catches up.
+        var PENDING_KEY = 'labPending';
 
         function loadPending() {
             try { return JSON.parse(localStorage.getItem(PENDING_KEY)) || []; } catch (e) { return []; }
@@ -466,16 +807,29 @@
         function savePending(list) {
             try { localStorage.setItem(PENDING_KEY, JSON.stringify(list)); } catch (e) {}
         }
-        function rememberDelete(id, deletedRow) {
+        function remember(change) {
             var list = loadPending();
-            list.push({ id: id, row: deletedRow, at: Date.now() });
+            change.at = Date.now();
+            list.push(change);
             savePending(list);
         }
-        function applyPendingDeletes(data) {
+        function applyPending(data) {
             rows = data;
-            var stillStale = loadPending().filter(function (d) {
-                if (Date.now() - d.at > 30 * 60 * 1000 || !rowById(d.id)) { return false; }
-                removeRow(d.id, d.row);
+            var stillStale = loadPending().filter(function (p) {
+                if (Date.now() - p.at > 30 * 60 * 1000) { return false; }
+                var row = rowById(p.id);
+                if (p.type == 'delete') {
+                    if (!row) { return false; }
+                    removeRow(p.id, p.row);
+                } else if (p.type == 'add') {
+                    if (row) { return false; }
+                    rows.push(makeRow(p.fields, p.row));
+                } else if (p.type == 'star') {
+                    if (!row || !!row.starred == p.starred) { return false; }
+                    row.starred = p.starred ? 'yes' : '';
+                } else {
+                    return false;
+                }
                 return true;
             });
             savePending(stillStale);
