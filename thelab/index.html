@@ -660,9 +660,17 @@
         });
         inventModal.querySelector('.lab-modal-close').addEventListener('click', function () { inventModal.close(); });
         inventModal.addEventListener('close', function () { document.body.classList.remove('lab-modal-open'); });
-        // Escape pressed inside the iframe
+        // from the iframe: Escape pressed, or an idea sent to the sheet (show it now, same as the add form does)
         window.addEventListener('message', function (e) {
-            if (e.origin == location.origin && e.data == 'invent:close') { inventModal.close(); }
+            if (e.origin != location.origin) { return; }
+            if (e.data == 'invent:close') { inventModal.close(); return; }
+            if (e.data && e.data.type == 'invent:added' && !rowById(e.data.fields.A)) {
+                var row = makeRow(e.data.fields, e.data.row || rows.length + 2);
+                rows.push(row);
+                remember({ type: 'add', id: e.data.fields.A, fields: e.data.fields, row: row._row });
+                fillOptions();
+                render();
+            }
         });
 
         // ---------- add an idea ----------

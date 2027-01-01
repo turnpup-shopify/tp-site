@@ -590,6 +590,117 @@
         return [s.title, job, s.job, base, collision, s.object && s.object.name, s.product].map(x => String(x || '').trim()).find(Boolean) || '';
     }
 
+    // ---------- send to The Lab: append an idea to the ++Ideas sheet ----------
+
+    // same published sheet and Apps Script web app as /thelab (see thelab/apps-script.gs)
+    const LAB_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ_-BynalYhVxbIO2el50eN3TjHNZ9ZS0TRWbgYvkUSd15r8YZcNFhtBzQAzb5UUwGLZNspx9b6zDRd/pub?output=csv';
+    const LAB_API = 'https://script.google.com/macros/s/AKfycbzCxAhPcihSZ18iT7m0I9bbw9qVo_MsUt4EXC1MgWEkGYRx569JCMzjZ7554nrqURQXDg/exec';
+    const embedded = () => document.documentElement.classList.contains('embed') && window.parent !== window;
+
+    // the Lab keeps its passcode in sessionStorage 'sheetSecret', which this page shares
+    function labSecret() {
+        let secret = null;
+        try { secret = sessionStorage.getItem('sheetSecret'); } catch (e) {}
+        if (!secret) {
+            secret = prompt('Passcode for The Lab sheet');
+            if (secret) { try { sessionStorage.setItem('sheetSecret', secret); } catch (e) {} }
+        }
+        return secret;
+    }
+
+    // the card, rewritten in the sheet's columns: A "Name – gloss", description, classification, mechanisms, links
+    function labFields(i) {
+        const gloss = i.job && norm(i.job) != norm(i.title) ? ' – ' + i.job : '';
+        const parts = [];
+        if (i.source) parts.push('Borrowed from ' + i.source + '.');
+        if (i.brokenRule) parts.push('Breaks the rule “' + i.brokenRule.original + '” → ' + i.brokenRule.opposite);
+        if (i.change) parts.push('One change: ' + i.change.dial + ' → ' + i.change.setting + '.');
+        if (i.traits && i.traits.length) parts.push('Traits: ' + i.traits.join(', ') + '.');
+        if (i.spark) parts.push('Spark: ' + i.spark.name + (i.spark.insight ? ' — ' + i.spark.insight : ''));
+        if (i.note) parts.push(i.note.replace(/\s*\n\s*/g, ' / '));
+        return {
+            A: (i.title + gloss).slice(0, 160),
+            description: parts.join(' '),
+            classification: 'product',
+            mechanisms: '',
+            links: (i.spark && i.spark.link) || '',
+        };
+    }
+
+    function sendToLab(i, onSent) {
+        const f = labFields(i);
+        const dlg = h(`<dialog class="spark-sheet lab-send" aria-label="Send to The Lab">
+            <form method="dialog">
+                <p class="section-label">Send to The Lab</p>
+                <label class="label" for="lab-a">Idea</label>
+                <input type="text" id="lab-a" name="A" maxlength="160" autocomplete="off" required>
+                <label class="label" for="lab-d">Description</label>
+                <textarea id="lab-d" name="description" maxlength="1000"></textarea>
+                <label class="label" for="lab-c">Category</label>
+                <input type="text" id="lab-c" name="classification" list="lab-cats" autocomplete="off">
+                <label class="label" for="lab-m">Mechanisms <span class="muted">(join several with “ + ”)</span></label>
+                <input type="text" id="lab-m" name="mechanisms" list="lab-mechs" autocomplete="off">
+                <label class="label" for="lab-l">Link <span class="muted">(optional)</span></label>
+                <input type="text" id="lab-l" name="links" inputmode="url" autocomplete="off">
+                <p class="msg" aria-live="polite"></p>
+                <div class="row"><button type="submit" class="btn primary" value="send">Save to sheet</button>
+                    <button type="button" class="btn ghost" data-close>Cancel</button></div>
+                <datalist id="lab-cats"></datalist><datalist id="lab-mechs"></datalist>
+            </form>
+        </dialog>`);
+        const form = $('form', dlg), msg = $('.msg', dlg), submit = $('[type="submit"]', dlg);
+        Object.keys(f).forEach(k => { form.elements[k].value = f[k]; });
+        $('[data-close]', dlg).addEventListener('click', () => dlg.close());
+        dlg.addEventListener('close', () => dlg.remove());
+        document.body.append(dlg);
+        dlg.showModal();
+
+        // the sheet's own categories and mechanisms for the suggestions, and its ideas for the duplicate check
+        let existing = [];
+        window.SiteKit.sheet(LAB_CSV).then(rows => {
+            existing = rows.map(r => norm(r.A));
+            const cats = new Set(), mechs = {};
+            rows.forEach(r => {
+                if (r.classification) cats.add(r.classification);
+                (r.mechanisms || '').split(' + ').map(m => m.trim()).filter(Boolean).forEach(m => { mechs[m] = (mechs[m] || 0) + 1; });
+            });
+            $('#lab-cats', dlg).innerHTML = [...cats].sort().map(c => `<option value="${esc(c)}">`).join('');
+            $('#lab-mechs', dlg).innerHTML = Object.keys(mechs).sort((a, b) => mechs[b] - mechs[a]).map(m => `<option value="${esc(m)}">`).join('');
+        }).catch(() => {});
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            if (submit.getAttribute('aria-disabled') == 'true') return;
+            const fields = {};
+            Object.keys(f).forEach(k => { fields[k] = form.elements[k].value.trim(); });
+            if (!fields.A) { msg.textContent = 'Give it a name.'; return; }
+            // the Lab finds rows by column A, so it has to be unique
+            if (existing.includes(norm(fields.A))) { msg.textContent = 'That idea is already in the sheet. Change the name.'; replay(msg, 'shake'); return; }
+            const secret = labSecret();
+            if (!secret) return;
+            submit.setAttribute('aria-disabled', 'true');
+            msg.textContent = 'Saving…';
+            // text/plain avoids a CORS preflight, which Apps Script can't answer
+            fetch(LAB_API, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ secret, action: 'add', idea: fields }),
+            }).then(r => r.json()).then(data => {
+                if (data.error == 'unauthorized') { try { sessionStorage.removeItem('sheetSecret'); } catch (err) {} }
+                if (!data.ok) throw new Error(data.error == 'unauthorized' ? 'Wrong passcode.' : data.error == 'duplicate' ? 'That idea is already in the sheet.' : data.error || 'Unknown error');
+                i.lab = { name: fields.A, row: data.row || null, at: Date.now() };
+                putIdea(i);
+                if (embedded()) window.parent.postMessage({ type: 'invent:added', fields, row: data.row || null }, location.origin);
+                dlg.close();
+                toast('Added to The Lab.');
+                onSent();
+            }).catch(err => {
+                msg.textContent = 'Couldn’t save: ' + err.message;
+                submit.removeAttribute('aria-disabled');
+            });
+        });
+    }
+
     // ---------- flow engine: one question per screen, every step saved ----------
 
     function flow(def, opts) {
@@ -1872,6 +1983,17 @@
         return `<div class="row"><a class="btn primary" href="#/check?id=${esc(i.id)}">Gut Check it</a><a class="btn" href="#/change?id=${esc(i.id)}">One Change</a></div>`;
     }
 
+    function labButton(i) {
+        return i.lab
+            ? `<p class="sub lab-sent">✓ In The Lab as “${esc(i.lab.name)}” · ${new Date(i.lab.at).toLocaleDateString()}</p>`
+            : '<div class="row"><button type="button" class="btn" data-lab>Send to The Lab</button></div>';
+    }
+
+    function bindLab(el, i, rerender) {
+        const b = $('[data-lab]', el);
+        if (b) b.addEventListener('click', () => sendToLab(i, rerender));
+    }
+
     function ideaPage(id) {
         const i = getIdea(id);
         if (!i) { page('<section><h1 class="q">Not found</h1><p><a class="btn" href="#/ideas">All ideas</a></p></section>'); return; }
@@ -1881,6 +2003,7 @@
             <p><span class="status">${esc(STATUS[i.status])}</span></p>
             ${ideaFacts(i)}
             ${ideaActions(i)}
+            ${labButton(i)}
             <div class="row">${inspireButton()}<button type="button" class="btn ghost" data-archive>${i.status == 'dropped' ? 'Restore from archive' : 'Archive'}</button></div>
         </section>`);
         $('[data-inspire]', el).setAttribute('aria-pressed', !!i.spark);
@@ -1889,6 +2012,7 @@
             attached: () => i.spark || null,
             combine(spark) { i.spark = spark; putIdea(i); ideaPage(i.id); },
         }));
+        bindLab(el, i, () => ideaPage(i.id));
         $('[data-archive]', el).addEventListener('click', () => {
             i.status = i.status == 'dropped' ? (i.check && i.check.result != 'dropped' ? i.check.result : 'new') : 'dropped';
             putIdea(i);
@@ -1903,16 +2027,18 @@
         const next = i.method == 'collision'
             ? `<div class="row"><a class="btn primary" href="#/collision?fresh=1">Spin again</a><a class="btn" href="#/change?id=${esc(i.id)}">Send to One Change</a></div>`
             : ideaActions(i);
-        page(`<section>
+        const el = page(`<section>
             <div class="top"><a class="quit" href="#/" aria-label="All methods">←</a><span class="progress">Saved</span></div>
             <h1 class="q">Saved: ${esc(i.title)}</h1>
             ${ideaFacts(i)}
             ${next}
+            ${labButton(i)}
             <p><a href="#/">Back to all six</a> · <a href="#/ideas">Your ideas</a></p>
             <h2 class="h2">How others did it</h2>
             <p class="sub">Each one keeps what the source does and still looks like where it came from.</p>
             <div class="examples">${EXAMPLES.map(x => `<div class="example"><strong>${esc(x.source)}</strong><span>${esc(x.does)}</span><span>→ ${esc(x.job)}</span></div>`).join('')}</div>
         </section>`);
+        bindLab(el, i, () => savedPage(i.id));
     }
 
     // ---------- router ----------

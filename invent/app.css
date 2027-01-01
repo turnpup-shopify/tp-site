@@ -590,6 +590,23 @@ details.history li { margin-bottom: 8px; }
 .spark-prompt { margin: 16px 0 4px; font-size: 17px; }
 @keyframes reveal { from { opacity: 0; transform: rotateX(60deg) translateY(10px); } to { opacity: 1; transform: none; } }
 .reveal { animation: reveal 0.45s ease both; transform-origin: top center; }
+.lab-send .label:first-of-type { margin-top: 0; }
+.lab-send input[type="text"], .lab-send textarea {
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid var(--inv-line);
+    border-radius: 12px;
+    background: var(--sk-surface);
+    color: var(--sk-text);
+    font: inherit;
+    font-size: 16px;
+}
+.lab-send textarea { min-height: 110px; resize: vertical; }
+.lab-send .msg { min-height: 1.2em; margin: 10px 0 0; font-weight: 600; }
+.lab-send [aria-disabled="true"] { opacity: 0.5; }
+.lab-sent { margin: 12px 0; color: var(--inv-good); }
 
 .toast {
     position: fixed;
