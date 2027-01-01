@@ -271,6 +271,48 @@
         button.lab-chip:hover { background: rgba(201, 139, 255, 0.25); }
         .lab-star { color: #ffd479; }
         .lab-card-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+        /* Invent modal: full screen on phones, a tall card on wider screens */
+        .lab-modal {
+            width: min(760px, calc(100% - 32px));
+            height: min(920px, calc(100dvh - 48px));
+            max-width: none;
+            max-height: none;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 18px;
+            overflow: hidden;
+            background: #1b1075;
+            color: #ffffff;
+        }
+        .lab-modal[open] { display: flex; flex-direction: column; }
+        .lab-modal::backdrop { background: rgba(10, 6, 40, 0.6); backdrop-filter: blur(3px); }
+        .lab-modal-head {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 8px 8px 8px 18px;
+            font-weight: 600;
+        }
+        .lab-modal-head span { flex: 1; }
+        .lab-modal-head a { color: #e2c6ff; font-size: 14px; font-weight: 400; }
+        .lab-modal-close {
+            width: 40px;
+            height: 40px;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            color: #ffffff;
+            font-size: 26px;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .lab-modal-close:hover { background: rgba(255, 255, 255, 0.15); }
+        .lab-modal iframe { flex: 1; width: 100%; border: 0; background: transparent; }
+        @media (max-width: 640px) {
+            .lab-modal { width: 100%; height: 100dvh; border: 0; border-radius: 0; }
+        }
+        body.lab-modal-open { overflow: hidden; }
     </style>
 </head>
 <body class="sk lab">
@@ -284,7 +326,7 @@
             <button type="button" class="lab-btn" id="remixBtn">Remix two ideas</button>
             <button type="button" class="lab-btn" id="sparkBtn">Spark a prompt</button>
             <button type="button" class="lab-btn light" id="addBtn">+ Add idea</button>
-            <a class="lab-btn" href="/invent/">Invent exercises &rarr;</a>
+            <a class="lab-btn" href="/invent/" id="inventBtn">Invent exercises</a>
         </div>
 
         <div class="lab-panel" id="spark" hidden></div>
@@ -340,6 +382,16 @@
         <button type="button" data-action="delete" class="danger">Delete</button>
     </div>
     <div id="toast" hidden></div>
+
+    <!-- Invent runs in an iframe so its router, fixed bars and theme stay separate; same origin, so saved ideas are shared -->
+    <dialog class="lab-modal" id="inventModal" aria-label="Invent exercises">
+        <div class="lab-modal-head">
+            <span>Invent</span>
+            <a href="/invent/" target="_blank" rel="noopener">Full page &#8599;</a>
+            <button type="button" class="lab-modal-close" aria-label="Close">&times;</button>
+        </div>
+        <iframe title="Invent exercises"></iframe>
+    </dialog>
 
     <script>
     // site.js is deferred, so wait for it before touching SiteKit
@@ -592,6 +644,26 @@
         });
 
         document.querySelector('#sparkBtn').addEventListener('click', showSpark);
+
+        // ---------- Invent, in a modal ----------
+
+        var inventModal = document.querySelector('#inventModal');
+        var inventFrame = inventModal.querySelector('iframe');
+
+        document.querySelector('#inventBtn').addEventListener('click', function (e) {
+            // new-tab clicks still go to the full page
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) { return; }
+            e.preventDefault();
+            if (!inventFrame.getAttribute('src')) { inventFrame.src = '/invent/?embed=1#/'; }
+            inventModal.showModal();
+            document.body.classList.add('lab-modal-open');
+        });
+        inventModal.querySelector('.lab-modal-close').addEventListener('click', function () { inventModal.close(); });
+        inventModal.addEventListener('close', function () { document.body.classList.remove('lab-modal-open'); });
+        // Escape pressed inside the iframe
+        window.addEventListener('message', function (e) {
+            if (e.origin == location.origin && e.data == 'invent:close') { inventModal.close(); }
+        });
 
         // ---------- add an idea ----------
 

@@ -23,7 +23,10 @@
 :root[data-theme="light"] { color-scheme: light; }
 
 body.in-flow site-header,
-body.in-flow site-footer { display: none; }
+body.in-flow site-footer,
+.embed site-header,
+.embed site-footer { display: none; }
+.embed .inv { padding-top: 12px; }
 
 .inv {
     max-width: 560px;
@@ -548,6 +551,46 @@ details.history li { margin-bottom: 8px; }
 .example strong { display: block; }
 .example span { display: block; color: var(--sk-muted); font-size: 15px; }
 
+/* ---------- sparks ---------- */
+
+.spark-btn { flex: 0 0 auto; }
+.spark-btn[aria-pressed="true"]::before { content: "✦"; }
+.spark-btn .narrow { display: none; }
+@media (max-width: 420px) { .spark-btn .wide { display: none; } .spark-btn .narrow { display: inline; } }
+.spark-note {
+    margin: -6px 0 16px;
+    padding: 10px 12px;
+    border-left: 3px solid var(--sk-accent);
+    border-radius: 0 10px 10px 0;
+    background: var(--sk-accent-soft);
+    font-size: 15px;
+}
+.spark-sheet {
+    width: min(520px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    box-sizing: border-box;
+    padding: 20px;
+    border: 1px solid var(--sk-border);
+    border-radius: 18px;
+    background: var(--sk-bg);
+    color: var(--sk-text);
+    overflow-wrap: anywhere;
+}
+.spark-sheet::backdrop { background: rgba(0, 0, 0, 0.45); }
+.spark-sheet .section-label { margin-top: 0; }
+.spark-card {
+    padding: 16px;
+    border-radius: 14px;
+    background: var(--sk-accent-soft);
+    perspective: 600px;
+}
+.spark-card h2 { margin: 0 0 8px; font-size: 22px; line-height: 1.2; }
+.spark-card .spark-insight { font-size: 18px; font-weight: 600; line-height: 1.35; }
+.spark-card .sub { font-size: 15px; }
+.spark-prompt { margin: 16px 0 4px; font-size: 17px; }
+@keyframes reveal { from { opacity: 0; transform: rotateX(60deg) translateY(10px); } to { opacity: 1; transform: none; } }
+.reveal { animation: reveal 0.45s ease both; transform-origin: top center; }
+
 .toast {
     position: fixed;
     left: 50%;
@@ -587,6 +630,7 @@ details.history li { margin-bottom: 8px; }
 /* reels, cracks, shakes and snaps become simple fades */
 @media (prefers-reduced-motion: reduce) {
     .shake, .dial.snap .stops { animation: fade-flash 0.6s ease; }
+    .reveal { animation: fade-in 0.4s ease both; }
     .crack { animation: fade-in 0.4s ease both; }
     .obj-name { transition: opacity 0.6s ease; }
     .flash-bar { animation: none; }

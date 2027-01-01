@@ -260,7 +260,7 @@
     function addIdea(fields) {
         return putIdea(Object.assign({
             id: uid(), title: '', method: '', source: '', job: '', traits: [],
-            brokenRule: null, change: null, sketch: null, check: null, parentId: null,
+            brokenRule: null, change: null, sketch: null, check: null, parentId: null, spark: null,
             status: 'new', createdAt: Date.now(),
         }, fields));
     }
@@ -481,6 +481,10 @@
         if (i.brokenRule) facts.push(['Broken rule', `<span class="was-rule">${esc(i.brokenRule.original)}</span><br>${esc(i.brokenRule.opposite)}`]);
         if (i.change) facts.push(['One change', esc(i.change.dial) + ' → ' + esc(i.change.setting)]);
         if (i.traits && i.traits.length) facts.push(['Traits', i.traits.map(t => `<span class="chip plain">${esc(t)}</span>`).join('')]);
+        if (i.spark) {
+            facts.push(['Spark', (i.spark.link ? `<a href="${esc(i.spark.link)}" target="_blank" rel="noopener noreferrer">${esc(i.spark.name)}</a>` : esc(i.spark.name)) +
+                (i.spark.insight ? `<br><span class="muted">${esc(i.spark.insight)}</span>` : '')]);
+        }
         if (i.note) facts.push(['Notes', esc(i.note)]);
         if (i.parentId) {
             const p = getIdea(i.parentId);
@@ -491,6 +495,99 @@
         if (i.check) facts.push(['Gut Check', checkList(i.check)]);
         return `${i.sketch ? `<img class="sketch-img" data-blob="${esc(i.sketch)}" alt="Sketch of ${esc(i.title)}">` : ''}
             <dl class="facts">${facts.map(f => `<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('')}</dl>`;
+    }
+
+    // ---------- sparks: random inspiration from the "sparks" tab of the ++Ideas sheet ----------
+
+    const SPARKS_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ_-BynalYhVxbIO2el50eN3TjHNZ9ZS0TRWbgYvkUSd15r8YZcNFhtBzQAzb5UUwGLZNspx9b6zDRd/pub?gid=1459670298&single=true&output=csv';
+
+    // sheet columns: A "Name – gloss", links, description, mechanisms (the insight), classification
+    let sparksPromise = null;
+    function loadSparks() {
+        if (!sparksPromise) {
+            sparksPromise = window.SiteKit.sheet(SPARKS_CSV).then(rows => rows.filter(r => r.A).map(r => ({
+                name: r.A.split(' – ')[0].trim(),
+                description: r.description,
+                insight: r.mechanisms,
+                category: r.classification,
+                link: r.links,
+            })));
+            sparksPromise.catch(() => { sparksPromise = null; });
+        }
+        return sparksPromise;
+    }
+
+    // deal every spark once before any repeats
+    let sparksSeen = [];
+    function nextSpark(list, current) {
+        let pool = list.filter(s => !sparksSeen.includes(s.name) && (!current || s.name != current.name));
+        if (!pool.length) { sparksSeen = []; pool = list.filter(s => !current || s.name != current.name); }
+        const s = pick(pool.length ? pool : list);
+        sparksSeen.push(s.name);
+        return s;
+    }
+
+    // opts: label() names the current idea, attached() is its spark (or null), combine(spark|null) sets it
+    function inspire(opts) {
+        const dlg = h(`<dialog class="spark-sheet" aria-label="Inspiration">
+            <div class="spark-body"><p class="sub">Loading sparks…</p></div>
+            <div class="row"><button type="button" class="btn primary" data-combine hidden></button>
+                <button type="button" class="btn" data-another hidden>Another</button>
+                <button type="button" class="btn ghost" data-close>Close</button></div>
+        </dialog>`);
+        const body = $('.spark-body', dlg), combineBtn = $('[data-combine]', dlg), anotherBtn = $('[data-another]', dlg);
+        let list = [], shown = opts.attached();
+        function paint() {
+            const label = opts.label();
+            const on = opts.attached() && opts.attached().name == shown.name;
+            body.innerHTML = `<p class="section-label">Spark${shown.category ? ' · ' + esc(shown.category) : ''}</p>
+                <div class="spark-card">
+                    <h2>${esc(shown.name)}</h2>
+                    ${shown.insight ? `<p class="spark-insight">${esc(shown.insight)}</p>` : ''}
+                    ${shown.description ? `<p class="sub">${esc(shown.description)}</p>` : ''}
+                    ${shown.link ? `<a href="${esc(shown.link)}" target="_blank" rel="noopener noreferrer">Where it came from ↗</a>` : ''}
+                </div>
+                <p class="spark-prompt">What if <strong>${esc(label || 'your idea')}</strong> borrowed this?</p>`;
+            replay($('.spark-card', body), 'reveal');
+            combineBtn.hidden = false;
+            combineBtn.textContent = on ? 'Remove from this idea' : 'Combine with this idea';
+            anotherBtn.hidden = list.length < 2;
+        }
+        combineBtn.addEventListener('click', () => {
+            const on = opts.attached() && opts.attached().name == shown.name;
+            opts.combine(on ? null : shown);
+            toast(on ? 'Spark removed.' : 'Combined. The spark is saved on the card.');
+            dlg.close();
+        });
+        anotherBtn.addEventListener('click', () => { shown = nextSpark(list, shown); paint(); });
+        $('[data-close]', dlg).addEventListener('click', () => dlg.close());
+        dlg.addEventListener('close', () => dlg.remove());
+        document.body.append(dlg);
+        dlg.showModal();
+        loadSparks().then(sparks => {
+            list = sparks;
+            if (!list.length) { body.innerHTML = '<p class="empty">The sparks tab is empty.</p>'; return; }
+            // reopening shows the spark already combined, so it can be removed or swapped
+            if (!shown) shown = nextSpark(list, null);
+            paint();
+        }).catch(() => {
+            body.innerHTML = '<p class="empty">Couldn’t load the sparks sheet. Check the connection and try again.</p>';
+        });
+    }
+
+    const inspireButton = () => '<button type="button" class="btn small ghost spark-btn" data-inspire><span><span class="wide">Get inspiration</span><span class="narrow">Inspire</span></span></button>';
+
+    // the combined spark, shown while working so the idea can borrow from it
+    function sparkNote(spark) {
+        return `<p class="spark-note"><strong>${esc(spark.name)}</strong>${spark.insight ? ' · ' + esc(spark.insight) : ''}</p>`;
+    }
+
+    // whatever the current draft is about, for "What if ___ borrowed this?"
+    function draftLabel(s) {
+        const job = s.jobs && s.pick && s.jobs[s.pick] ? s.jobs[s.pick].text : '';
+        const base = s.base ? (baseInfo(s.base) || {}).title : '';
+        const collision = s.verb && s.category ? 'a ' + s.category + ' that ' + s.verb : '';
+        return [s.title, job, s.job, base, collision, s.object && s.object.name, s.product].map(x => String(x || '').trim()).find(Boolean) || '';
     }
 
     // ---------- flow engine: one question per screen, every step saved ----------
@@ -526,6 +623,23 @@
             </section>`);
             ctx.top = $('.top-slot', el);
             ctx.body = $('.body', el);
+            // flows that end in a saved idea can pull in a spark at any step
+            if (def.steps.some(x => x.saves)) {
+                const btn = h(inspireButton());
+                const note = () => {
+                    const old = $('.spark-note', el);
+                    if (old) old.remove();
+                    btn.setAttribute('aria-pressed', !!state.spark);
+                    if (state.spark) $('h1', el).after(h(sparkNote(state.spark)));
+                };
+                btn.addEventListener('click', () => inspire({
+                    label: () => draftLabel(state),
+                    attached: () => state.spark || null,
+                    combine(spark) { state.spark = spark; ctx.save(); note(); },
+                }));
+                ctx.top.before(btn);
+                note();
+            }
             nextBtn = $('[data-next]', el);
             hint = $('.bar-hint', el);
             nextBtn.textContent = s.next || 'Next';
@@ -587,6 +701,7 @@
         return {
             q: 'Name it.',
             next: 'Save idea',
+            saves: true,
             render(state, body, ctx) {
                 if (state.title == null) { state.title = (defaultTitle(state) || '').slice(0, 60); ctx.save(); }
                 const field = h(`<div><label class="label" for="title">Title</label>
@@ -596,11 +711,11 @@
                 const paint = () => { count.textContent = input.value.length + ' / 60'; };
                 input.addEventListener('input', () => { state.title = input.value; paint(); ctx.save(); ctx.refresh(); });
                 paint();
-                body.append(field, h(`<div>${ideaFacts(Object.assign({}, build(state)))}</div>`));
+                body.append(field, h(`<div>${ideaFacts(Object.assign({}, build(state), { spark: state.spark || null }))}</div>`));
             },
             ok: s => (s.title || '').trim() ? true : 'Give it a title',
             onNext(state, ctx) {
-                const idea = addIdea(Object.assign(build(state), { title: state.title.trim().slice(0, 60) }));
+                const idea = addIdea(Object.assign(build(state), { title: state.title.trim().slice(0, 60), spark: state.spark || null }));
                 ctx.done();
                 location.hash = '#/saved/' + idea.id;
                 return false;
@@ -1766,8 +1881,14 @@
             <p><span class="status">${esc(STATUS[i.status])}</span></p>
             ${ideaFacts(i)}
             ${ideaActions(i)}
-            <div class="row"><button type="button" class="btn ghost" data-archive>${i.status == 'dropped' ? 'Restore from archive' : 'Archive'}</button></div>
+            <div class="row">${inspireButton()}<button type="button" class="btn ghost" data-archive>${i.status == 'dropped' ? 'Restore from archive' : 'Archive'}</button></div>
         </section>`);
+        $('[data-inspire]', el).setAttribute('aria-pressed', !!i.spark);
+        $('[data-inspire]', el).addEventListener('click', () => inspire({
+            label: () => i.title,
+            attached: () => i.spark || null,
+            combine(spark) { i.spark = spark; putIdea(i); ideaPage(i.id); },
+        }));
         $('[data-archive]', el).addEventListener('click', () => {
             i.status = i.status == 'dropped' ? (i.check && i.check.result != 'dropped' ? i.check.result : 'new') : 'dropped';
             putIdea(i);
@@ -1839,6 +1960,13 @@
 
     window.addEventListener('hashchange', route);
     route();
+
+    // inside The Lab's modal (?embed=1): Escape closes the modal unless a spark sheet is open
+    if (document.documentElement.classList.contains('embed') && window.parent !== window) {
+        document.addEventListener('keydown', e => {
+            if (e.key == 'Escape' && !$('dialog[open]')) window.parent.postMessage('invent:close', location.origin);
+        });
+    }
 
     // exposed for testing in the console
     window.Invent = { store, blobs, ideas, addIdea, mentions, vagueBuyer, gutResult };
