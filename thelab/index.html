@@ -225,6 +225,32 @@
         .lab-btn.light:hover { background: #e2c6ff; }
         .lab-btn[aria-pressed="true"] { background: #ffffff; color: #1b1075; }
 
+        .lab-path { margin: -8px 0 20px; max-width: 640px; }
+        .lab-prompt + .sk-muted { margin: 0 0 6px; font-size: 14px; }
+
+        /* a spark from the sparks tab, shown beside the idea it's paired with */
+        .lab-spark {
+            padding: 12px 14px;
+            border: 1px dashed rgba(255, 255, 255, 0.45);
+            border-radius: 10px;
+            background: rgba(22, 22, 26, 0.6);
+            font-size: 14px;
+            line-height: 1.45;
+        }
+        .lab-spark .lab-title { display: block; margin: 4px 0 6px; font-size: 17px; }
+        .lab-spark p { margin: 0 0 6px; color: #d6d6dc; }
+
+        /* Claude's concepts */
+        .lab-riffs:empty { display: none; }
+        .lab-riffs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-bottom: 32px; }
+        .lab-riffs > .sk-muted { grid-column: 1 / -1; margin: 0; }
+        .lab-riff { margin: 0; padding: 14px; font-size: 14px; line-height: 1.45; }
+        .lab-riff strong { display: block; margin-bottom: 4px; font-size: 17px; }
+        .lab-riff p { margin: 0 0 6px; }
+        .lab-riff .sk-muted { color: #d6d6dc; }
+        .lab-riff .lab-actions { margin-top: 10px; }
+        .lab-btn[disabled] { opacity: 0.6; cursor: default; }
+
         .lab-add { display: grid; gap: 10px; max-width: 640px; }
         .lab-add label { display: grid; gap: 4px; font-size: 13px; color: #e2c6ff; }
         .lab-add input, .lab-add textarea, #search {
@@ -340,10 +366,12 @@
 
         <div class="lab-toolbar">
             <button type="button" class="lab-btn" id="remixBtn">Remix two ideas</button>
+            <button type="button" class="lab-btn" id="borrowBtn">Borrow a spark</button>
             <button type="button" class="lab-btn" id="sparkBtn">Spark a prompt</button>
-            <button type="button" class="lab-btn light" id="addBtn">+ Add idea</button>
             <a class="lab-btn" href="/invent/" id="inventBtn">Invent exercises</a>
+            <button type="button" class="lab-btn light" id="addBtn">+ Add idea</button>
         </div>
+        <p class="sk-muted lab-hint lab-path">New ideas: remix two of yours, borrow a spark from your sparks list, or run an exercise. Then &#10022; Riff asks Claude for three concepts you can add straight to the list.</p>
 
         <div class="lab-panel" id="spark" hidden></div>
         <div class="lab-remix-wrap" id="remix" hidden></div>
@@ -392,6 +420,7 @@
     <div id="rowMenu" hidden>
         <button type="button" data-action="star">&#9734; + Favorite</button>
         <button type="button" data-action="remix">Remix with this</button>
+        <button type="button" data-action="borrow">Borrow a spark</button>
         <button type="button" data-action="edit">Edit in sheet</button>
         <button type="button" data-action="copy">Copy</button>
         <button type="button" data-action="share">Share</button>
@@ -586,41 +615,192 @@
             if (picks.length < 2) { return; }
             var a = picks[0], b = picks[1];
             var mechA = pick(mechanismsOf(a)), mechB = pick(mechanismsOf(b));
-            lastRemix = { a: a, b: b, mechA: mechA, mechB: mechB };
+            lastRemix = { a: a, b: b, mechA: mechA, mechB: mechB, pinned: pinned };
             var prompts = [];
             if (mechB) { prompts.push('What if <em>' + esc(a.A) + '</em> worked like “' + esc(mechB) + '”?'); }
             if (mechA) { prompts.push('What if <em>' + esc(b.A) + '</em> worked like “' + esc(mechA) + '”?'); }
             prompts.push('What’s one idea that is both?');
+            showPair('Remix', prompts.map(function (p) { return '<p class="lab-prompt">' + p + '</p>'; }).join(''),
+                pinned ? 'New partner' : 'Remix again');
+        }
+
+        // ---------- borrow a spark: one idea + a spark from the sparks tab ----------
+
+        var SPARKS_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ_-BynalYhVxbIO2el50eN3TjHNZ9ZS0TRWbgYvkUSd15r8YZcNFhtBzQAzb5UUwGLZNspx9b6zDRd/pub?gid=1459670298&single=true&output=csv';
+        var sparksPromise = null, sparksSeen = [];
+
+        // sparks columns: A "Name – gloss", links, description, mechanisms (why it works), classification
+        function loadSparks() {
+            if (!sparksPromise) {
+                sparksPromise = SiteKit.sheet(SPARKS_CSV).then(function (data) {
+                    return data.filter(function (r) { return r.A; }).map(function (r) {
+                        return { name: r.A.split(' – ')[0].trim(), description: r.description, insight: r.mechanisms, link: r.links };
+                    });
+                });
+                sparksPromise.catch(function () { sparksPromise = null; });
+            }
+            return sparksPromise;
+        }
+
+        // deal every spark once before any repeats
+        function nextSpark(list) {
+            var pool = list.filter(function (s) { return sparksSeen.indexOf(s.name) < 0; });
+            if (!pool.length) { sparksSeen = []; pool = list; }
+            var s = pick(pool);
+            sparksSeen.push(s.name);
+            return s;
+        }
+
+        function showBorrow(pinned, keepIdea) {
+            var a = keepIdea || pinned || pick(visibleRows().length ? visibleRows() : rows);
+            if (!a) { return; }
+            loadSparks().then(function (list) {
+                if (!list.length) { return; }
+                var spark = nextSpark(list);
+                lastRemix = { a: a, spark: spark, mechA: pick(mechanismsOf(a)), pinned: pinned };
+                showPair('Borrow a spark',
+                    '<p class="lab-prompt">What if <em>' + esc(a.A) + '</em> borrowed <em>' + esc(spark.name.replace(/\?$/, '')) + '</em>?</p>' +
+                    (spark.insight ? '<p class="sk-muted">' + esc(spark.insight) + '</p>' : ''),
+                    'Another spark', !pinned && 'New idea');
+            }).catch(function () { toast('Couldn’t load the sparks tab'); });
+        }
+
+        function sparkCard(s) {
+            return '<div class="lab-spark"><span class="lab-category">Spark</span>' +
+                '<span class="lab-title">' + esc(s.name) +
+                (s.link ? '<a href="' + esc(s.link) + '" target="_blank" rel="noopener noreferrer">&#8599;</a>' : '') + '</span>' +
+                (s.description ? '<p>' + esc(s.description) + '</p>' : '') + '</div>';
+        }
+
+        function pairCards() {
+            return card(lastRemix.a) + (lastRemix.spark ? sparkCard(lastRemix.spark) : card(lastRemix.b));
+        }
+
+        // remix and borrow share one panel: prompts, actions, the pair, then Claude's riffs
+        function showPair(eyebrow, promptsHtml, againLabel, otherLabel) {
+            riffs = [];
             remixEl.innerHTML =
                 '<div class="lab-panel">' +
-                    '<p class="lab-eyebrow">Remix</p>' +
-                    prompts.map(function (p) { return '<p class="lab-prompt">' + p + '</p>'; }).join('') +
+                    '<p class="lab-eyebrow">' + eyebrow + '</p>' + promptsHtml +
                     '<div class="lab-actions">' +
-                        '<button type="button" class="lab-btn light small" data-remix="save">Save an idea from this</button>' +
-                        '<button type="button" class="lab-btn small" data-remix="again">' + (pinned ? 'New partner' : 'Remix again') + '</button>' +
+                        '<button type="button" class="lab-btn light small" data-remix="riff">&#10022; Riff with Claude</button>' +
+                        '<button type="button" class="lab-btn small" data-remix="save">Write my own</button>' +
+                        '<button type="button" class="lab-btn small" data-remix="again">' + againLabel + '</button>' +
+                        (otherLabel ? '<button type="button" class="lab-btn small" data-remix="other">' + otherLabel + '</button>' : '') +
                         '<button type="button" class="lab-btn small" data-remix="close">Close</button>' +
                     '</div>' +
                 '</div>' +
-                '<div class="lab-remix">' + card(a) + card(b) + '</div>';
+                '<div class="lab-remix">' + pairCards() + '</div>' +
+                '<div class="lab-riffs" aria-live="polite"></div>';
             remixEl.hidden = false;
-            remixEl.setAttribute('data-pinned', pinned ? idOf(pinned) : '');
+        }
+
+        function pairName() {
+            return lastRemix.spark ? lastRemix.spark.name : lastRemix.b.A;
         }
 
         remixEl.addEventListener('click', function (e) {
-            var button = e.target.closest('[data-remix]');
-            if (!button) { return; }
+            var button = e.target.closest('[data-remix], [data-riff-add], [data-riff-fav], [data-riff-edit]');
+            if (!button || !lastRemix) { return; }
+            if (button.hasAttribute('data-riff-add')) { addRiff(+button.getAttribute('data-riff-add'), false); return; }
+            if (button.hasAttribute('data-riff-fav')) { addRiff(+button.getAttribute('data-riff-fav'), true); return; }
+            if (button.hasAttribute('data-riff-edit')) { openAddForm(riffFields(riffs[+button.getAttribute('data-riff-edit')])); return; }
             var what = button.getAttribute('data-remix');
+            var borrowing = !!lastRemix.spark;
             if (what == 'close') { remixEl.hidden = true; }
-            else if (what == 'again') { showRemix(rowById(remixEl.getAttribute('data-pinned')) || null); }
-            else if (what == 'save' && lastRemix) {
+            else if (what == 'riff') { riff(button); }
+            else if (what == 'again') {
+                if (borrowing) { showBorrow(lastRemix.pinned, lastRemix.a); } else { showRemix(lastRemix.pinned || null); }
+            }
+            else if (what == 'other') { showBorrow(null); }
+            else if (what == 'save') {
                 openAddForm({
-                    description: 'Remix of “' + lastRemix.a.A + '” + “' + lastRemix.b.A + '”',
-                    mechanisms: [lastRemix.mechA, lastRemix.mechB].filter(Boolean).join(' + ')
+                    description: (borrowing ? 'Borrows “' + pairName() + '” for “' : 'Remix of “') + lastRemix.a.A + '”' +
+                        (borrowing ? '' : ' + “' + pairName() + '”'),
+                    mechanisms: [lastRemix.mechA, lastRemix.mechB].filter(Boolean).join(' + '),
+                    links: borrowing ? lastRemix.spark.link || '' : ''
                 });
             }
         });
 
         document.querySelector('#remixBtn').addEventListener('click', function () { showRemix(null); });
+        document.querySelector('#borrowBtn').addEventListener('click', function () { showBorrow(null); });
+
+        // ---------- riff: Claude turns the pair into three concepts (Apps Script "ideate", key in Script Properties) ----------
+
+        var riffs = [];
+
+        function riff(button) {
+            var pair = lastRemix, out = remixEl.querySelector('.lab-riffs');
+            var a = pair.a, b = pair.b;
+            var spark = pair.spark || { name: b.A, insight: mechanismsOf(b).join(', '), description: b.description };
+            button.disabled = true;
+            out.innerHTML = '<p class="sk-muted">Riffing… this takes a few seconds.</p>';
+            callApi({
+                action: 'ideate',
+                idea: { label: a.A, context: [a.description, mechanismsOf(a).length ? 'Mechanisms: ' + mechanismsOf(a).join(', ') : ''].filter(Boolean).join('\n') },
+                spark: { name: spark.name, insight: spark.insight || '', description: spark.description || '' }
+            }).then(function (data) {
+                if (pair !== lastRemix) { return; }
+                if (!data) { out.innerHTML = ''; return; }
+                riffs = data.concepts || [];
+                out.innerHTML = riffs.map(function (c, n) {
+                    return '<div class="lab-panel lab-riff">' +
+                        '<strong>' + esc(c.name) + '</strong><p>' + esc(c.pitch) + '</p>' +
+                        '<p class="sk-muted">' + esc(c.how) + '</p><p class="sk-muted">Buyer: ' + esc(c.buyer) + '</p>' +
+                        '<div class="lab-actions">' +
+                            '<button type="button" class="lab-btn light small" data-riff-add="' + n + '">+ Add to Lab</button>' +
+                            '<button type="button" class="lab-btn small" data-riff-fav="' + n + '">&#9734; + Favorite</button>' +
+                            '<button type="button" class="lab-btn small" data-riff-edit="' + n + '">Edit first</button>' +
+                        '</div></div>';
+                }).join('');
+                out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }).catch(function (err) {
+                if (pair !== lastRemix) { return; }
+                var message = err.message;
+                if (message == 'unknown action' || message == 'missing id') { message = 'the Apps Script needs updating. Paste in thelab/apps-script.gs and redeploy.'; }
+                if (message == 'no api key') { message = 'add ANTHROPIC_API_KEY in Apps Script → Project Settings → Script Properties.'; }
+                out.innerHTML = '<p class="sk-muted">Couldn’t riff: ' + esc(message) + '</p>';
+            }).finally(function () { button.disabled = false; });
+        }
+
+        // a concept in the sheet's shape: "Name – gloss", with how, buyer and where it came from in the description
+        function riffFields(c) {
+            var pair = lastRemix;
+            return {
+                A: c.name + ' – ' + c.pitch.replace(/\.$/, ''),
+                description: c.how + ' Buyer: ' + c.buyer + ' (Riff on “' + pair.a.A + '” + “' + pairName() + '”)',
+                classification: pair.a.classification || '',
+                mechanisms: [pair.mechA, pair.mechB].filter(Boolean).join(' + '),
+                links: pair.spark ? pair.spark.link || '' : ''
+            };
+        }
+
+        function addRiff(n, favorite) {
+            var c = riffs[n];
+            var buttons = remixEl.querySelectorAll('.lab-riff')[n].querySelector('.lab-actions');
+            var fields = riffFields(c);
+            var existing = rows.find(function (r) { return r.A.toLowerCase() === fields.A.toLowerCase(); });
+            if (existing) {
+                if (favorite && !existing.starred) { toggleStar(existing); }
+                buttons.innerHTML = '<span class="sk-muted">In the Lab' + (favorite ? ' &#9733;' : '') + '</span>';
+                return;
+            }
+            buttons.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+            callApi({ action: 'add', idea: fields }).then(function (data) {
+                if (!data) { buttons.querySelectorAll('button').forEach(function (b) { b.disabled = false; }); return; }
+                var row = makeRow(fields, data.row || rows.length + 2);
+                rows.push(row);
+                remember({ type: 'add', id: fields.A, fields: fields, row: row._row });
+                fillOptions();
+                render();
+                buttons.innerHTML = '<span class="sk-muted">Added to the Lab' + (favorite ? ' &#9733;' : '') + '</span>';
+                if (favorite) { toggleStar(row); } else { toast('Added to the sheet'); }
+            }).catch(function (err) {
+                buttons.querySelectorAll('button').forEach(function (b) { b.disabled = false; });
+                apiFailed('Add', err);
+            });
+        }
 
         // ---------- spark: random category + mechanism + constraint ----------
 
@@ -745,7 +925,7 @@
                 remember({ type: 'star', id: idOf(row), starred: starred });
                 render();
                 if (!remixEl.hidden && lastRemix) {
-                    remixEl.querySelector('.lab-remix').innerHTML = card(lastRemix.a) + card(lastRemix.b);
+                    remixEl.querySelector('.lab-remix').innerHTML = pairCards();
                 }
                 toast(starred ? 'Added to Favs' : 'Removed from Favs');
             }).catch(function (err) {
@@ -821,6 +1001,9 @@
                 window.open(SHEET_URL + '#gid=0&range=A' + row._row, '_blank', 'noopener');
             } else if (action == 'remix') {
                 showRemix(row);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (action == 'borrow') {
+                showBorrow(row);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             } else if (action == 'star') {
                 toggleStar(row);
