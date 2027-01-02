@@ -15,7 +15,8 @@ const CONFIG = Object.assign({
   labels: {},            // tag -> chip text, when the tag itself isn't the nicest label
   showEmptyTags: false,  // true keeps every chip in the bar even before any image has that tag
   anyTag: false,         // true shows every image carrying any of the tags, so no base tag is needed
-  hideTags: []           // tags never offered as chips here (e.g. another board's base tag)
+  hideTags: [],          // tags never offered as chips here (e.g. another board's base tag)
+  fixedTags: false       // true: only CONFIG.tags, edited from a Tags ▾ menu in the lightbox (no ?edit, no new tags)
 }, window.BOARD || {});
 const label = (tag) => CONFIG.labels[tag] || tag;
 
@@ -32,7 +33,7 @@ const params = new URLSearchParams(location.search);
 const CLOUD = params.get("cloud") || CONFIG.cloudName;
 const PRESET = params.get("preset") || CONFIG.uploadPreset;
 const BASE = params.get("base") || CONFIG.baseTag;
-const EDIT = params.has("edit") && !!CONFIG.tagApi;
+const EDIT = params.has("edit") && !!CONFIG.tagApi && !CONFIG.fixedTags;
 
 // chips: CONFIG.tags first, then any other tag the Worker knows that's on an image here
 const TAG_NAME = /^[a-z0-9_-]{1,40}$/;   // same rule as the Worker
@@ -247,6 +248,7 @@ function openLightbox(i) {
   $("lb-img").src = imgUrl(r, 2000);
   $("lb-open").href = `https://res.cloudinary.com/${CLOUD}/image/upload/v${r.version}/${r.public_id.split("/").map(encodeURIComponent).join("/")}.${r.format}`;
 
+  if ($("lb-menu")) $("lb-menu").open = false;
   renderLbTags(r);
   $("lb").classList.add("open");
   document.body.style.overflow = "hidden";
@@ -265,11 +267,35 @@ function renderLbTags(r) {
       : () => { closeLightbox(); state.active = new Set([tag]); rebuild(true); };
     host.appendChild(b);
   }
+  if (CONFIG.fixedTags && CONFIG.tagApi) renderTagMenu(r);
   if (EDIT) {
     const add = el("button", { type: "button", class: "pill ghost" }, "+ New tag");
     add.onclick = () => { const t = askNewTag(); if (t) toggleTag(r, t, true, add); };
     host.appendChild(add);
   }
+}
+
+// fixedTags boards: a checklist of CONFIG.tags beside the lightbox tags (outside their scroller so it isn't clipped)
+function renderTagMenu(r) {
+  let menu = $("lb-menu");
+  const wasOpen = !!menu?.open;
+  if (!menu) {
+    menu = el("details", { id: "lb-menu", class: "tagmenu" });
+    $("lb-tags").after(menu);
+  }
+  menu.textContent = "";
+  menu.open = wasOpen;
+  menu.appendChild(el("summary", { class: "pill" }, "Tags ▾"));
+  const list = el("div", { class: "tagmenu-list" });
+  for (const tag of CONFIG.tags) {
+    const row = el("label");
+    const box = el("input", { type: "checkbox" });
+    box.checked = !!state.lists[tag]?.has(r.public_id);
+    box.onchange = () => toggleTag(r, tag, box.checked, box);
+    row.append(box, label(tag));
+    list.appendChild(row);
+  }
+  menu.appendChild(list);
 }
 
 // asks for a tag name, tidies it to the Worker's rule, and adds it to this board's list
@@ -295,7 +321,7 @@ function passphrase() {
 // A wrong passphrase is forgotten, so the next tap on a tag asks again
 async function toggleTag(r, tag, on, btn) {
   const pass = passphrase();
-  if (!pass) return;
+  if (!pass) { if (state.items[state.lbIndex] === r) renderLbTags(r); return; }
   btn.disabled = true;
   btn.style.opacity = ".5";
   try {
@@ -337,6 +363,11 @@ function stepLightbox(d) {
 }
 
 $("lb-close").onclick = closeLightbox;
+// a click anywhere else closes the Tags ▾ menu
+document.addEventListener("click", (e) => {
+  const menu = $("lb-menu");
+  if (menu?.open && !menu.contains(e.target)) menu.open = false;
+});
 $("lb-prev").onclick = () => stepLightbox(-1);
 $("lb-next").onclick = () => stepLightbox(1);
 $("lb").addEventListener("click", (e) => { if (e.target.classList.contains("lb-stage")) closeLightbox(); });
@@ -377,9 +408,11 @@ function renderUpTags() {
     b.onclick = () => { up.tags.has(tag) ? up.tags.delete(tag) : up.tags.add(tag); renderUpTags(); };
     host.appendChild(b);
   }
-  const add = el("button", { type: "button", class: "pill ghost" }, "+ New tag");
-  add.onclick = () => { const t = askNewTag(); if (t) { up.tags.add(t); renderUpTags(); } };
-  host.appendChild(add);
+  if (!CONFIG.fixedTags) {
+    const add = el("button", { type: "button", class: "pill ghost" }, "+ New tag");
+    add.onclick = () => { const t = askNewTag(); if (t) { up.tags.add(t); renderUpTags(); } };
+    host.appendChild(add);
+  }
   syncGo();
 }
 
@@ -529,7 +562,7 @@ async function boot() {
 // Any other tag in the account that's on at least one image here becomes a chip too.
 // Needs the Worker's GET (mood/tag-worker.js); without it the board keeps CONFIG.tags.
 async function loadExtraTags() {
-  if (!CONFIG.tagApi) return;
+  if (!CONFIG.tagApi || CONFIG.fixedTags) return;
   let names = [];
   try {
     const res = await fetch(CONFIG.tagApi);
