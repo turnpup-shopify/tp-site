@@ -74,9 +74,17 @@
             align-items: start;
             gap: 10px;
         }
+        /* the pair, inside the remix panel: two equal cards joined by a + */
         .lab-remix {
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            margin-bottom: 32px;
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+            align-items: stretch;
+            margin: 2px 0 16px;
+        }
+        .lab-remix > .lab-idea, .lab-remix > .lab-spark { height: 100%; box-sizing: border-box; }
+        .lab-plus { align-self: center; color: #e2c6ff; font-size: 22px; font-weight: 300; }
+        @media (max-width: 640px) {
+            .lab-remix { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+            .lab-plus { justify-self: center; line-height: 1; }
         }
         .lab-remix[hidden] { display: none; }
 
@@ -218,6 +226,7 @@
             letter-spacing: 1.5px;
         }
         .lab-prompt { margin: 0 0 6px; font-size: 20px; line-height: 1.35; }
+        .lab-remix-wrap .lab-prompt { font-size: 16px; color: #e8e4ff; }
         .lab-prompt em { color: #e2c6ff; font-style: normal; }
         .lab-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
         .lab-btn.small { height: 34px; padding: 0 12px; font-size: 14px; }
@@ -673,15 +682,17 @@
         }
 
         function pairCards() {
-            return card(lastRemix.a) + (lastRemix.spark ? sparkCard(lastRemix.spark) : card(lastRemix.b));
+            return card(lastRemix.a) + '<span class="lab-plus" aria-hidden="true">+</span>' +
+                (lastRemix.spark ? sparkCard(lastRemix.spark) : card(lastRemix.b));
         }
 
-        // remix and borrow share one panel: prompts, actions, the pair, then Claude's riffs
+        // remix and borrow share one panel: the pair, prompts, actions, then Claude's riffs
         function showPair(eyebrow, promptsHtml, againLabel, otherLabel) {
             riffs = [];
             remixEl.innerHTML =
                 '<div class="lab-panel">' +
-                    '<p class="lab-eyebrow">' + eyebrow + '</p>' + promptsHtml +
+                    '<p class="lab-eyebrow">' + eyebrow + '</p>' +
+                    '<div class="lab-remix">' + pairCards() + '</div>' + promptsHtml +
                     '<div class="lab-actions">' +
                         '<button type="button" class="lab-btn light small" data-remix="riff">&#10022; Riff with Claude</button>' +
                         '<button type="button" class="lab-btn small" data-remix="save">Write my own</button>' +
@@ -690,7 +701,6 @@
                         '<button type="button" class="lab-btn small" data-remix="close">Close</button>' +
                     '</div>' +
                 '</div>' +
-                '<div class="lab-remix">' + pairCards() + '</div>' +
                 '<div class="lab-riffs" aria-live="polite"></div>';
             remixEl.hidden = false;
         }
