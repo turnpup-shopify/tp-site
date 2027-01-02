@@ -8,6 +8,7 @@
   { "path": "/creativity/",   "title": "Creativity",   "description": "Creative references and prompts.",                                               "category": "Ideas", "nav": true },
   { "path": "/invent/",       "title": "Invent",       "description": "Six short exercises for inventing products from overlooked things.",          "category": "Ideas", "nav": false },
   { "path": "/recipes/",      "title": "Recipes",      "description": "Recipes worth making again.",                                                    "category": "Life",  "nav": true },
+  { "path": "/abt/",          "title": "Who I am",     "description": "Reminders of my values, confidence, inspiration and joy.",                     "category": "Life",  "nav": true },
   { "path": "/mood/",         "title": "Mood",         "description": "Mood board of tagged images.",                                                   "category": "Life",  "nav": false },
   { "path": "/sitekit/",      "title": "SiteKit",      "description": "Shared components and helpers for every page on this site.",                     "category": "Meta",  "nav": false }
 ]
