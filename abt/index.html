@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Who I am</title>
+<meta name="robots" content="noindex">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/sitekit/site.css">
+<link rel="stylesheet" href="/mood/board.css">
+<script src="/sitekit/site.js" defer></script>
+<style>
+/* SiteKit header in the board's dark colors */
+:root{--sk-text:#eceef2;--sk-muted:rgba(236,238,242,.66);--sk-accent:#ff5a8a;--sk-border:rgba(255,255,255,.18);--sk-surface:rgba(255,255,255,.035);--sk-max:1600px}
+.intro{max-width:1600px;margin:0 auto;padding:4px 16px 14px;color:var(--ink-2);font-size:14px}
+</style>
+</head>
+<body>
+
+<site-header></site-header>
+<p class="intro">A reminder of who I am: what I stand for, what gives me confidence, what inspires me and what makes me happy.</p>
+
+<header class="bar">
+  <div class="top">
+    <div class="brand"><b>✦</b> Who I am <small id="count"></small></div>
+    <div class="sp"></div>
+    <div class="seg" id="looks"></div>
+    <div class="seg" id="order"></div>
+    <button class="pill add" id="add" type="button">+ Add</button>
+  </div>
+  <div class="chips" id="chips"></div>
+</header>
+
+<main>
+  <div class="grid" id="grid"></div>
+  <div id="sentinel"></div>
+  <div id="msg"></div>
+</main>
+
+<div class="lb" id="lb">
+  <div class="lb-top">
+    <div class="tags" id="lb-tags"></div>
+    <div class="sp"></div>
+    <a class="pill" id="lb-open" target="_blank" rel="noopener">Original ↗</a>
+    <button class="pill" id="lb-close" aria-label="Close">✕</button>
+  </div>
+  <div class="lb-stage">
+    <button class="nav prev" id="lb-prev" aria-label="Previous">‹</button>
+    <img id="lb-img" alt="">
+    <button class="nav next" id="lb-next" aria-label="Next">›</button>
+  </div>
+</div>
+
+<div class="up" id="up">
+  <div class="sheet">
+    <div class="sheet-h">
+      <h2>Add a reminder</h2>
+      <div class="sp"></div>
+      <button class="pill" id="up-close" type="button" aria-label="Close">✕</button>
+    </div>
+    <label class="drop" id="drop">
+      Drop images, click to pick, or paste
+      <small>jpg · png · webp · gif · up to 10 MB each</small>
+      <input type="file" id="up-file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+    </label>
+    <div class="queue" id="queue"></div>
+    <div class="label">Tags</div>
+    <div class="wrap-chips" id="up-tags"></div>
+    <button class="go" id="up-go" type="button" disabled>Upload</button>
+    <div class="note" id="up-note"></div>
+  </div>
+</div>
+
+<script>
+// same board as /mood, on its own Cloudinary tag: images tagged "abt", filtered by these four
+window.BOARD = {
+  baseTag: "abt",
+  tags: ["values", "confidence", "inspiration", "joy"],
+  labels: { values: "My values", confidence: "Confidence", inspiration: "Inspired by", joy: "Sparks joy" },
+  showEmptyTags: true
+};
+</script>
+<script src="/mood/board.js"></script>
+</body>
+</html>
