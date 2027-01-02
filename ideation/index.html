@@ -6,6 +6,8 @@
 <title>Ideation Studio</title>
 <meta name="robots" content="noindex">
 <link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/sitekit/site.css">
+<script src="/sitekit/site.js" defer></script>
 <style>
 :root{
   --bg:#050506;
@@ -23,6 +25,8 @@
   --fs:13px;
 }
 *{box-sizing:border-box}
+/* SiteKit header, in the studio's colors and width */
+:root{--sk-text:#eceef2;--sk-muted:rgba(236,238,242,.66);--sk-accent:#ff5a8a;--sk-border:rgba(255,255,255,.18);--sk-surface:rgba(255,255,255,.035);--sk-max:760px}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{
   font:400 var(--fs)/1.5 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Helvetica,Arial,sans-serif;
@@ -244,6 +248,7 @@ kbd{font:inherit;font-size:10.5px;border:1px solid var(--line-2);border-radius:4
 </style>
 </head>
 <body>
+<site-header></site-header>
 
 <div class="wrap">
   <div class="top">

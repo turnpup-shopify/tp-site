@@ -3,10 +3,10 @@
   { "path": "/resume/",       "title": "Resume",       "description": "10+ years leading digital product and e-commerce.",                               "category": "Work",  "nav": true },
   { "path": "/case-studies/", "title": "Case Studies", "description": "Deep dives on tests, launches and replatforms.",                                   "category": "Work",  "nav": true },
   { "path": "/thelab/",       "title": "The Lab",      "description": "Every business idea, scored and filterable, with a remix button.",                "category": "Ideas", "nav": true },
-  { "path": "/ideas/",        "title": "Ideas",        "description": "Idea lists pulled from a Google Sheet.",                                         "category": "Ideas", "nav": true },
+  { "path": "/ideation/",     "title": "Ideation Studio", "description": "SCAMPER, tactics and prompts for growing one idea into many.",       "category": "Ideas", "nav": true },
+  { "path": "/ideas/",        "title": "Brands",       "description": "Brand lists pulled from a Google Sheet.",                                         "category": "Ideas", "nav": true },
   { "path": "/creativity/",   "title": "Creativity",   "description": "Creative references and prompts.",                                               "category": "Ideas", "nav": true },
   { "path": "/invent/",       "title": "Invent",       "description": "Six short exercises for inventing products from overlooked things.",          "category": "Ideas", "nav": false },
-  { "path": "/ideation/",     "title": "Ideation",     "description": "Ideation studio.",                                                               "category": "Ideas", "nav": false },
   { "path": "/recipes/",      "title": "Recipes",      "description": "Recipes worth making again.",                                                    "category": "Life",  "nav": true },
   { "path": "/mood/",         "title": "Mood",         "description": "Mood board of tagged images.",                                                   "category": "Life",  "nav": false },
   { "path": "/sitekit/",      "title": "SiteKit",      "description": "Shared components and helpers for every page on this site.",                     "category": "Meta",  "nav": false }

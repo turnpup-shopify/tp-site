@@ -26,8 +26,13 @@
 	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
     <link rel="stylesheet" type="text/css" href="/css/new.css">
     <link rel="shortcut icon" href="/imgBin/favicon1.ico">
+    <link rel="stylesheet" href="/sitekit/site.css">
+    <script src="/sitekit/site.js" defer></script>
     <link href="https://fonts.googleapis.com/css?family=Josefin+Sans:300" rel="stylesheet">
     <style>
+        /* SiteKit header on the gradient */
+        .gradient { --sk-text: #ffffff; --sk-muted: rgba(255, 255, 255, 0.85); --sk-accent: #ffffff; --sk-border: rgba(255, 255, 255, 0.4); --sk-surface: rgba(255, 255, 255, 0.15); }
+        .gradient .sk-nav a:hover, .gradient .sk-nav a[aria-current="page"] { text-decoration: underline; }
         .controls-bar-wrap {
             display: flex;
             justify-content: center;
@@ -56,6 +61,10 @@
             white-space: nowrap;
         }
         .controls-bar > button:hover { background: rgba(0,0,0,0.06); }
+        @media (max-width: 640px) {
+            .controls-bar { flex-wrap: wrap; justify-content: center; max-width: 100%; border-radius: 20px; }
+            .controls-bar select { max-width: 100%; }
+        }
         .controls-bar > button a { color: inherit; }
         .controls-bar select {
             padding: 7px 10px;
@@ -192,6 +201,7 @@
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T4FHGCC"
     height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <!-- End Google Tag Manager (noscript) -->
+    <site-header></site-header>
     <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.4.8/angular.min.js"></script>
     <script src="/js/jquery.js"></script>
     <script src="/js/bootstrap.js"></script>
