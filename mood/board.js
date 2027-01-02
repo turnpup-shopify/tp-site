@@ -13,7 +13,8 @@ const CONFIG = Object.assign({
   tags: ["color", "type", "space", "texture", "light", "people", "objects"],
   batch: 24,
   labels: {},            // tag -> chip text, when the tag itself isn't the nicest label
-  showEmptyTags: false   // true keeps every chip in the bar even before any image has that tag
+  showEmptyTags: false,  // true keeps every chip in the bar even before any image has that tag
+  anyTag: false          // true shows every image carrying any of the tags, so no base tag is needed
 }, window.BOARD || {});
 const label = (tag) => CONFIG.labels[tag] || tag;
 
@@ -350,12 +351,15 @@ function renderUpTags() {
     b.onclick = () => { up.tags.has(tag) ? up.tags.delete(tag) : up.tags.add(tag); renderUpTags(); };
     host.appendChild(b);
   }
+  syncGo();
 }
 
 function syncGo() {
   const pending = up.files.filter((f) => f.status === "ready").length;
-  $("up-go").disabled = up.busy || !pending;
-  $("up-go").textContent = up.busy ? "Uploading…" : pending > 1 ? `Upload ${pending}` : "Upload";
+  // with anyTag, an upload with no tag would never show on the board
+  const needsTag = CONFIG.anyTag && !up.tags.size;
+  $("up-go").disabled = up.busy || !pending || needsTag;
+  $("up-go").textContent = up.busy ? "Uploading…" : needsTag && pending ? "Pick a tag" : pending > 1 ? `Upload ${pending}` : "Upload";
 }
 
 function addFiles(list) {
@@ -379,7 +383,7 @@ async function uploadOne(f) {
   body.append("file", f.file);
   body.append("upload_preset", PRESET);
   // The preset should add the base tag too; sending it here keeps things working if it doesn't
-  body.append("tags", [BASE, ...up.tags].join(","));
+  body.append("tags", (CONFIG.anyTag ? [...up.tags] : [BASE, ...up.tags]).join(","));
   const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/image/upload`, { method: "POST", body });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error?.message || "Upload failed");
@@ -394,6 +398,7 @@ function addToBoard(data) {
   };
   const tags = data.tags?.length ? data.tags : [BASE, ...up.tags];
   if (!state.lists[BASE]) state.lists[BASE] = new Map();
+  state.lists[BASE].set(r.public_id, r);
   for (const t of tags) {
     if (t !== BASE && !CONFIG.tags.includes(t)) continue;
     if (!state.lists[t]) state.lists[t] = new Map();
@@ -457,25 +462,37 @@ async function boot() {
     showState("Almost there", "Set <code>cloudName</code> in <code>/mood/board.js</code>, or try <code>?cloud=demo&amp;base=sample</code>.");
     return;
   }
-  try {
-    state.lists[BASE] = await fetchList(BASE);
-  } catch (err) {
-    showState(
-      err.status === 401 ? "Resource list is locked" : "Couldn’t load images",
-      err.status === 401
-        ? "In Cloudinary, go to Settings → Security → Restricted image types and uncheck <code>Resource list</code>."
-        : "Check the cloud name and try again."
-    );
-    return;
+  const loadFailed = (err) => showState(
+    err.status === 401 ? "Resource list is locked" : "Couldn’t load images",
+    err.status === 401
+      ? "In Cloudinary, go to Settings → Security → Restricted image types and uncheck <code>Resource list</code>."
+      : "Check the cloud name and try again."
+  );
+  const loadTags = () => Promise.all(CONFIG.tags.map(async (t) => {
+    try { state.lists[t] = await fetchList(t); } catch (err) { state.lists[t] = null; return err; }
+  }));
+  const code = (t) => `<code>${t.replace(/[<>&]/g, "")}</code>`;
+
+  if (CONFIG.anyTag) {
+    // the board is every image in any tag list
+    const errors = (await loadTags()).filter(Boolean);
+    if (errors.length === CONFIG.tags.length) return loadFailed(errors[0]);
+    state.lists[BASE] = new Map();
+    for (const t of CONFIG.tags) state.lists[t]?.forEach((r, id) => state.lists[BASE].set(id, r));
+  } else {
+    try {
+      state.lists[BASE] = await fetchList(BASE);
+    } catch (err) {
+      return loadFailed(err);
+    }
   }
   if (!state.lists[BASE].size) {
-    showState("No images yet", `Tap <b>+ Add</b> to upload some, or tag images <code>${BASE.replace(/[<>&]/g, "")}</code> in Cloudinary and they’ll show up here within a minute.`);
+    const tags = CONFIG.anyTag ? CONFIG.tags.map(code).join(", ") : code(BASE);
+    showState("No images yet", `Tap <b>+ Add</b> to upload some, or tag images ${tags} in Cloudinary and they’ll show up here within a minute.`);
     return;
   }
   // Tag lists load in parallel; a failed tag just disappears from the chips
-  await Promise.all(CONFIG.tags.map(async (t) => {
-    try { state.lists[t] = await fetchList(t); } catch { state.lists[t] = null; }
-  }));
+  if (!CONFIG.anyTag) await loadTags();
   rebuild(true);
 }
 

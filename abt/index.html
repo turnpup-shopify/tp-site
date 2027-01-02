@@ -72,9 +72,10 @@
 </div>
 
 <script>
-// same board as /mood, on its own Cloudinary tag: images tagged "abt", filtered by these four
+// same board as /mood: every Cloudinary image tagged with any of these four
 window.BOARD = {
-  baseTag: "abt",
+  baseTag: "abt",   // only the key the board uses internally; images don't need this tag
+  anyTag: true,
   tags: ["values", "confidence", "inspiration", "joy"],
   labels: { values: "My values", confidence: "Confidence", inspiration: "Inspired by", joy: "Sparks joy" },
   showEmptyTags: true
