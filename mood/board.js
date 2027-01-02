@@ -262,9 +262,9 @@ function renderLbTags(r) {
   }
 }
 
-function passphrase(reset) {
+function passphrase() {
   let p = null;
-  try { p = reset ? null : localStorage.getItem("mood-pass"); } catch {}
+  try { p = localStorage.getItem("mood-pass"); } catch {}
   if (!p) {
     p = prompt("Passphrase for editing tags");
     if (p) try { localStorage.setItem("mood-pass", p); } catch {}
@@ -272,8 +272,9 @@ function passphrase(reset) {
   return p;
 }
 
-async function toggleTag(r, tag, on, btn, retried) {
-  const pass = passphrase(retried);
+// A wrong passphrase is forgotten, so the next tap on a tag asks again
+async function toggleTag(r, tag, on, btn) {
+  const pass = passphrase();
   if (!pass) return;
   btn.disabled = true;
   btn.style.opacity = ".5";
@@ -283,8 +284,11 @@ async function toggleTag(r, tag, on, btn, retried) {
       headers: { "Content-Type": "application/json", "X-Passphrase": pass },
       body: JSON.stringify({ public_id: r.public_id, [on ? "add" : "remove"]: [tag] })
     });
-    const data = await res.json();
-    if (res.status === 401 && !retried) return toggleTag(r, tag, on, btn, true);
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      try { localStorage.removeItem("mood-pass"); } catch {}
+      throw new Error("wrong passphrase. Tap the tag again to re-enter it.");
+    }
     if (!res.ok) throw new Error(data.error || res.status);
     // Mirror Cloudinary's answer locally; the public lists take ~60s to catch up
     for (const t of CONFIG.tags) {
@@ -294,6 +298,8 @@ async function toggleTag(r, tag, on, btn, retried) {
   } catch (err) {
     alert(`Couldn’t update tags: ${err.message}`);
   }
+  btn.disabled = false;
+  btn.style.opacity = "";
   if (state.items[state.lbIndex] === r) renderLbTags(r);
   renderControls();
 }
