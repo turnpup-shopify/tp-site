@@ -11,6 +11,7 @@
 //
 // POST { public_id, add: ["space"], remove: ["light"] }  with header X-Passphrase
 // → { public_id, tags: [...] }
+// GET → { tags: [...] }, every image tag in the account, so the boards can offer new tags as chips
 
 const TAG = /^[a-z0-9_-]{1,40}$/;
 
@@ -20,7 +21,7 @@ export default {
     const allowed = (env.ALLOWED_ORIGIN || "").split(",").map((s) => s.trim());
     const cors = {
       "Access-Control-Allow-Origin": allowed.includes(origin) ? origin : allowed[0] || "",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, X-Passphrase",
       "Vary": "Origin"
     };
@@ -28,8 +29,26 @@ export default {
       new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
-    if (request.method !== "POST") return reply(405, { error: "POST only" });
     if (!allowed.includes(origin)) return reply(403, { error: "Origin not allowed" });
+    const auth = "Basic " + btoa(`${env.API_KEY}:${env.API_SECRET}`);
+
+    // tag names only (no images), so this needs no passphrase
+    if (request.method === "GET") {
+      const tags = [];
+      let cursor = "";
+      for (let page = 0; page < 5; page++) {
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${env.CLOUD_NAME}/tags/image?max_results=500` +
+          (cursor ? `&next_cursor=${encodeURIComponent(cursor)}` : ""), { headers: { Authorization: auth } });
+        const data = await res.json();
+        if (!res.ok) return reply(res.status, { error: data.error?.message || "Tag list failed" });
+        tags.push(...(data.tags || []));
+        if (!(cursor = data.next_cursor)) break;
+      }
+      return new Response(JSON.stringify({ tags }), {
+        headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=60" }
+      });
+    }
+    if (request.method !== "POST") return reply(405, { error: "GET or POST only" });
     if (!env.PASSPHRASE || request.headers.get("X-Passphrase") !== env.PASSPHRASE) {
       return reply(401, { error: "Wrong passphrase" });
     }
@@ -43,7 +62,6 @@ export default {
       return reply(400, { error: "Need public_id and tags to add or remove" });
     }
 
-    const auth = "Basic " + btoa(`${env.API_KEY}:${env.API_SECRET}`);
     const url = `https://api.cloudinary.com/v1_1/${env.CLOUD_NAME}/resources/image/upload/` +
       public_id.split("/").map(encodeURIComponent).join("/");
 

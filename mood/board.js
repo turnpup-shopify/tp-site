@@ -14,7 +14,8 @@ const CONFIG = Object.assign({
   batch: 24,
   labels: {},            // tag -> chip text, when the tag itself isn't the nicest label
   showEmptyTags: false,  // true keeps every chip in the bar even before any image has that tag
-  anyTag: false          // true shows every image carrying any of the tags, so no base tag is needed
+  anyTag: false,         // true shows every image carrying any of the tags, so no base tag is needed
+  hideTags: []           // tags never offered as chips here (e.g. another board's base tag)
 }, window.BOARD || {});
 const label = (tag) => CONFIG.labels[tag] || tag;
 
@@ -33,7 +34,10 @@ const PRESET = params.get("preset") || CONFIG.uploadPreset;
 const BASE = params.get("base") || CONFIG.baseTag;
 const EDIT = params.has("edit") && !!CONFIG.tagApi;
 
+// chips: CONFIG.tags first, then any other tag the Worker knows that's on an image here
+const TAG_NAME = /^[a-z0-9_-]{1,40}$/;   // same rule as the Worker
 const state = {
+  tags: [...CONFIG.tags],
   active: new Set((params.get("tags") || "").split(",").filter(Boolean)),
   look: LOOKS[params.get("look")] ? params.get("look") : "original",
   order: ORDERS[params.get("order")] ? params.get("order") : "shuffle",
@@ -113,10 +117,11 @@ function renderControls() {
   all.onclick = () => { state.active.clear(); rebuild(true); };
   chips.appendChild(all);
 
-  for (const tag of CONFIG.tags) {
+  for (const tag of state.tags) {
     const list = state.lists[tag];
     const n = list && state.lists[BASE] ? [...list.keys()].filter((id) => state.lists[BASE].has(id)).length : 0;
-    if (!n && !state.active.has(tag) && !CONFIG.showEmptyTags) continue;   // hide tags with nothing in them
+    const keep = CONFIG.showEmptyTags && CONFIG.tags.includes(tag);
+    if (!n && !state.active.has(tag) && !keep) continue;   // hide tags with nothing in them
     const b = el("button", { type: "button", class: "pill" + (state.active.has(tag) ? " on" : "") }, label(tag));
     b.appendChild(el("span", { class: "ct" }, String(n)));
     b.onclick = () => {
@@ -251,7 +256,7 @@ function openLightbox(i) {
 function renderLbTags(r) {
   const host = $("lb-tags");
   host.textContent = "";
-  for (const tag of CONFIG.tags) {
+  for (const tag of state.tags) {
     const has = !!state.lists[tag]?.has(r.public_id);
     if (!has && !EDIT) continue;
     const b = el("button", { type: "button", class: "pill" + (EDIT && has ? " on" : "") }, label(tag));
@@ -260,6 +265,21 @@ function renderLbTags(r) {
       : () => { closeLightbox(); state.active = new Set([tag]); rebuild(true); };
     host.appendChild(b);
   }
+  if (EDIT) {
+    const add = el("button", { type: "button", class: "pill ghost" }, "+ New tag");
+    add.onclick = () => { const t = askNewTag(); if (t) toggleTag(r, t, true, add); };
+    host.appendChild(add);
+  }
+}
+
+// asks for a tag name, tidies it to the Worker's rule, and adds it to this board's list
+function askNewTag() {
+  const raw = prompt("New tag (letters, numbers, - or _)");
+  if (!raw) return null;
+  const t = raw.trim().toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9_-]/g, "").slice(0, 40);
+  if (!TAG_NAME.test(t)) { alert("Use letters, numbers, - or _"); return null; }
+  if (!state.tags.includes(t)) state.tags.push(t);
+  return t;
 }
 
 function passphrase() {
@@ -291,7 +311,7 @@ async function toggleTag(r, tag, on, btn) {
     }
     if (!res.ok) throw new Error(data.error || res.status);
     // Mirror Cloudinary's answer locally; the public lists take ~60s to catch up
-    for (const t of CONFIG.tags) {
+    for (const t of state.tags) {
       if (!state.lists[t]) state.lists[t] = new Map();
       data.tags.includes(t) ? state.lists[t].set(r.public_id, r) : state.lists[t].delete(r.public_id);
     }
@@ -352,11 +372,14 @@ function closeUpload() {
 function renderUpTags() {
   const host = $("up-tags");
   host.textContent = "";
-  for (const tag of CONFIG.tags) {
+  for (const tag of state.tags) {
     const b = el("button", { type: "button", class: "pill" + (up.tags.has(tag) ? " on" : "") }, label(tag));
     b.onclick = () => { up.tags.has(tag) ? up.tags.delete(tag) : up.tags.add(tag); renderUpTags(); };
     host.appendChild(b);
   }
+  const add = el("button", { type: "button", class: "pill ghost" }, "+ New tag");
+  add.onclick = () => { const t = askNewTag(); if (t) { up.tags.add(t); renderUpTags(); } };
+  host.appendChild(add);
   syncGo();
 }
 
@@ -406,7 +429,7 @@ function addToBoard(data) {
   if (!state.lists[BASE]) state.lists[BASE] = new Map();
   state.lists[BASE].set(r.public_id, r);
   for (const t of tags) {
-    if (t !== BASE && !CONFIG.tags.includes(t)) continue;
+    if (t !== BASE && !state.tags.includes(t)) continue;
     if (!state.lists[t]) state.lists[t] = new Map();
     state.lists[t].set(r.public_id, r);
   }
@@ -499,7 +522,30 @@ async function boot() {
   }
   // Tag lists load in parallel; a failed tag just disappears from the chips
   if (!CONFIG.anyTag) await loadTags();
+  await loadExtraTags();
   rebuild(true);
+}
+
+// Any other tag in the account that's on at least one image here becomes a chip too.
+// Needs the Worker's GET (mood/tag-worker.js); without it the board keeps CONFIG.tags.
+async function loadExtraTags() {
+  if (!CONFIG.tagApi) return;
+  let names = [];
+  try {
+    const res = await fetch(CONFIG.tagApi);
+    if (!res.ok) return;
+    names = (await res.json()).tags || [];
+  } catch { return; }
+  const skip = new Set([BASE, ...CONFIG.hideTags, ...state.tags]);
+  const extra = names.filter((t) => TAG_NAME.test(t) && !skip.has(t)).slice(0, 80);
+  await Promise.all(extra.map(async (t) => {
+    try {
+      const list = await fetchList(t);
+      if ([...list.keys()].some((id) => state.lists[BASE].has(id))) { state.lists[t] = list; state.tags.push(t); }
+    } catch {}
+  }));
+  const extras = state.tags.slice(CONFIG.tags.length).sort();
+  state.tags = [...CONFIG.tags, ...extras];
 }
 
 renderControls();

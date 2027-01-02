@@ -78,7 +78,8 @@ window.BOARD = {
   anyTag: true,
   tags: ["values", "confidence", "inspiration", "joy"],
   labels: { values: "My values", confidence: "Confidence", inspiration: "Inspired by", joy: "Sparks joy" },
-  showEmptyTags: true
+  showEmptyTags: true,
+  hideTags: ["mood", "abt"]   // images shared with /mood keep their mood tags as chips, but not the board tag itself
 };
 </script>
 <script src="/mood/board.js"></script>
